@@ -205,3 +205,26 @@ select.sel option{background:var(--surface);color:var(--ink)}
 .mathOptions.locked .mathOpt{pointer-events:none}
 .mathFeed{min-height:24px;font-weight:900;font-size:15px;color:var(--gold);text-align:center}
 
+
+/* ---------- Scales: mathematical scales (drag-and-drop) ---------- */
+.scales-container{width:100%;max-width:600px;display:flex;flex-direction:column;align-items:center;gap:40px;margin-top:20px}
+.scales-beam-wrap{width:100%;height:200px;display:flex;align-items:center;justify-content:center}
+.scales-beam{width:80%;height:12px;background:#8A4B2A;border-radius:10px;position:relative;transition:transform .4s cubic-bezier(.34,1.56,.64,1);display:flex;justify-content:space-between}
+.scales-pan{width:120px;height:120px;background:var(--surface);border:4px solid var(--ink);border-radius:0 0 20px 20px;position:absolute;top:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .4s}
+.scales-pan.left{left:-20px}
+.scales-pan.right{right:-20px}
+.scales-pan .pan-label{font-size:12px;font-weight:900;color:var(--ink-soft)}
+.scales-pan b{font-size:30px;font-family:var(--disp);color:var(--tiger)}
+.scales-pool{display:flex;gap:15px;flex-wrap:wrap;justify-content:center;padding:20px;background:var(--panel-bg);border:2px dashed var(--gold);border-radius:20px;min-height:120px}
+.scale-weight{width:50px;height:50px;background:linear-gradient(135deg,var(--sky),var(--sea));border:3px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:20px;font-weight:900;color:#fff;cursor:grab;touch-action:none;box-shadow:0 4px 0 var(--ink)}
+.scale-weight.dragging{opacity:.8;pointer-events:none}
+/* ---------- Maze: fairy maze (pointer along the path) ---------- */
+#mazeCanvas{touch-action:none;cursor:crosshair}
+/* ---------- Logic: logical chains ---------- */
+.logic-sequence{display:flex;gap:15px;margin:30px 0;flex-wrap:wrap;justify-content:center}
+.logic-item{width:70px;height:70px;background:var(--surface);border:3px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.logic-miss{border:3px dashed var(--gold);color:var(--gold);font-family:var(--disp);font-size:30px;background:var(--panel-bg)}
+.logic-options{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.logic-opt{width:80px;height:80px;border-radius:20px;background:var(--surface2);border:3px solid var(--tiger);font-size:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s}
+.logic-opt.right{border-color:var(--leaf-deep);background:#E9F7DA}
+.logic-opt.wrong{border-color:var(--coral);animation:shake .4s}

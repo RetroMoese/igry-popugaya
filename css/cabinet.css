@@ -72,30 +72,25 @@ select.inp{cursor:var(--curWing)}
 
 /* ---------- kids ---------- */
 .kidGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px;transition:opacity .2s var(--ease),transform .2s var(--ease)}
-.kidCard{position:relative;background:var(--surface);color:var(--ink);border-radius:20px;border:3px solid var(--kc,var(--tiger));padding:16px;box-shadow:0 10px 24px rgba(0,0,0,.26);animation:screenIn .35s var(--ease) both;transition:transform var(--t) var(--ease)}
-.kidCard.current{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,197,61,.45),0 12px 26px rgba(0,0,0,.3)}
-.kidTop{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.kidAva{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--surface2);border:2.5px solid var(--kc,var(--tiger))}
-.kidTop h3{font-family:var(--disp);font-size:17px;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.kidTop span{font-size:12px;font-weight:800;color:var(--ink-soft)}
-.kidLast{font-size:12px;font-weight:900;color:var(--sea);margin-bottom:6px}
-html[data-theme="dark"] .kidLast{color:var(--info)}
-.kidSpark{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.kidSpark svg{flex:none}
-.kidSpark small{font-size:11px;font-weight:800;color:var(--ink-soft)}
-.badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
-.badges b{font-size:11.5px;font-weight:900;color:#fff;background:var(--berry);border-radius:8px;padding:3px 8px}
-.badges .hw{background:var(--sea)}
-.badges .fire{background:linear-gradient(135deg,var(--tiger),var(--coral))}
-.badges .praise{background:var(--math)}
-.kidAch{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;background:var(--surface2);border:2px solid var(--line);border-radius:14px;padding:7px 9px;width:100%;text-align:left;color:var(--ink);transition:border-color var(--t) var(--ease)}
-.kidAch .ttl{font-size:11.5px;font-weight:900;color:var(--ink-soft);width:100%}
-.kidAch .mini{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;background:radial-gradient(circle at 34% 28%,#FFF3C4,var(--gold));border:2px solid #C88A0A;flex:none}
-.kidAch .more{font-size:11.5px;font-weight:900;color:var(--ink-soft);margin-left:auto}
-.kidNote{font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.4;min-height:32px;margin-bottom:8px}
-.kidStars{font-size:13.5px;color:var(--star-ink);margin-bottom:10px;font-weight:900}
-.kidBtns{display:flex;gap:6px;flex-wrap:wrap}
-.curBadge{position:absolute;top:-11px;right:12px;background:var(--gold);color:#071E18;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;border:2px solid var(--ink)}
+/* ---------- kid card: strict structure (Part 1.2) ---------- */
+.kidCard{background:var(--surface);border-radius:20px;border:2px solid var(--line);border-left:6px solid var(--kc,var(--tiger));padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 12px rgba(0,0,0,.1);animation:screenIn .35s var(--ease) both}
+.kidCard.current{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,197,61,.4),0 4px 12px rgba(0,0,0,.1)}
+.kidTop{display:flex;align-items:flex-start;gap:12px}
+.kidAva{width:56px;height:56px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;border:2px solid var(--line)}
+.kidInfo{flex:1;min-width:0}
+.kidInfo h3{font-family:var(--disp);font-size:18px;margin:0;line-height:1.2}
+.kidInfo span{font-size:12px;font-weight:700;color:var(--ink-soft)}
+.kidStatus{font-size:11px;font-weight:800;color:var(--leaf-deep);margin-top:4px}
+.kidStatsRow{display:flex;gap:8px}
+.statBlock{flex:1;background:var(--surface2);border-radius:12px;padding:8px;text-align:center}
+.statBlock b{display:block;font-family:var(--disp);font-size:18px;color:var(--tiger-deep)}
+.statBlock small{font-size:10px;font-weight:900;text-transform:uppercase;color:var(--ink-soft)}
+.kidTags{display:flex;gap:6px;flex-wrap:wrap}
+.kidTags .tag{background:var(--berry);color:#fff;font-size:11px;font-weight:900;padding:3px 8px;border-radius:6px}
+.kidTags .tag.muted{background:var(--line);color:var(--ink-soft)}
+.kidActions{display:flex;gap:8px}
+.btnP.full{width:100%;justify-content:center;font-size:14px;padding:10px}
+.iconSm{flex:none;width:38px;height:38px;border-radius:10px;background:var(--surface2);border:2px solid var(--line);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .addCard{border:3px dashed var(--chip-line);background:var(--chip-bg);color:var(--text);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:220px;font-family:var(--disp);font-weight:700;font-size:16px;transition:background var(--t) var(--ease),transform var(--t) var(--ease)}
 .addCard:active{transform:scale(.97)}
 .addCard b{font-size:34px}

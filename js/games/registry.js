@@ -3,6 +3,7 @@
 /* ==================== GameRegistry: one interface for all games ==================== */
 var GameRegistry = {
   ship: ShipGame, odd: OddGame, balloon: BalloonGame, rhythm: RhythmGame, hard: HardGame, syll: SyllGame, math: MathGame,
+  scales: ScalesGame, maze: MazeGame, logic: LogicGame,
   list: function () { var self = this; return Core.GAME_KEYS.map(function (k) { return self[k]; }); },
   get: function (id) { return this[id] || null; }
 };

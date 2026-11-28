@@ -14,7 +14,29 @@ var Cabinet = {
   renderAll: function () {
     this.renderSession(); this.renderRecent(); this.renderSchedule(); this.renderKids();
     this.renderJournal(); this.renderProgress(); this.renderGoals(); this.renderAchievements();
-    this.renderSettings(); this.renderMethod(); this.reminder();
+    this.renderSettings(); this.renderMethod(); this.renderAboutMe(); this.reminder();
+  },
+  /* вкладка «Обо мне»: профиль специалиста (отдельный ключ localStorage, не в БД детей) */
+  renderAboutMe: function () {
+    var host = $('#aboutMeForm');
+    if (!host) return;
+    var data = {};
+    try { data = JSON.parse(Adapters.storage.get('kesha_specialist') || '{}') || {}; } catch (e) {}
+    host.innerHTML =
+      '<div class="formSection" style="background:#fff;">' +
+        '<label>ФИО</label><input class="inp" id="specName" value="' + esc(data.name || '') + '" placeholder="Иванова Мария">' +
+        '<label style="margin-top:12px">Образование</label><input class="inp" id="specEdu" value="' + esc(data.edu || '') + '" placeholder="МГПУ, дефектолог">' +
+        '<label style="margin-top:12px">Стаж (лет)</label><input class="inp" id="specExp" type="number" min="0" value="' + esc(data.exp || '') + '" placeholder="10">' +
+        '<label style="margin-top:12px">О себе</label><textarea class="inp" id="specQuote" rows="3" placeholder="Помогаю детям говорить красиво!">' + esc(data.quote || '') + '</textarea>' +
+        '<button class="btnP green" style="margin-top:14px" id="saveSpec">💾 Сохранить</button>' +
+      '</div>';
+    $('#saveSpec').addEventListener('click', function () {
+      Adapters.storage.set('kesha_specialist', JSON.stringify({
+        name: $('#specName').value.trim(), edu: $('#specEdu').value.trim(),
+        exp: $('#specExp').value.trim(), quote: $('#specQuote').value.trim()
+      }));
+      Toast.reward('Профиль специалиста сохранён', '👩‍⚕️'); AudioFX.success();
+    });
   },
   reminder: function () {
     if (this.reminderShown) return;
@@ -196,46 +218,35 @@ var Cabinet = {
     st.profiles.forEach(function (p, idx) {
       var age = Core.ageFromBirth(p.birthDate, 5, now);
       var days = Core.lastVisitDays(st, p.id, now);
-      var last = days === null ? 'ещё не занимался(ась)' : days <= 0 ? 'был(а) сегодня' : days === 1 ? 'был(а) вчера' : 'был(а) ' + days + ' ' + plural(days, ['день', 'дня', 'дней']) + ' назад';
-      var pts = Core.sparkPoints(st, p.id, 5);
-      var spark = pts.length < 2
-        ? '<svg width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><line x1="4" y1="12" x2="76" y2="12" stroke="#C9B896" stroke-width="2" stroke-dasharray="4 4"/></svg>'
-        : '<svg width="80" height="24" viewBox="0 0 80 24" aria-label="Прогресс за ' + pts.length + ' занятий"><polyline points="' + pts.map(function (q) { return q.x + ',' + q.y; }).join(' ') + '" fill="none" stroke="' + esc(p.color) + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-          pts.map(function (q, i) { return '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + (i === pts.length - 1 ? 3 : 2) + '" fill="' + (i === pts.length - 1 ? '#FFC53D' : esc(p.color)) + '"/>'; }).join('') + '</svg>';
-      var last4 = p.achievements.slice(-4).reverse(), more = p.achievements.length - last4.length;
-      var fav = Achievements.byId(p.favoriteReward);
+      var last = days === null ? 'ещё не занимался(ась)' : days === 1 ? 'был(а) вчера' : 'был(а) ' + days + ' ' + plural(days, ['день', 'дня', 'дней']) + ' назад';
       var d = document.createElement('div');
       d.className = 'kidCard' + (p.id === st.currentPid ? ' current' : '');
       d.style.setProperty('--kc', p.color); d.style.animationDelay = (idx * .04) + 's';
-      d.innerHTML = (p.id === st.currentPid ? '<span class="curBadge">сейчас играет</span>' : '') +
-        '<div class="kidTop"><div class="kidAva">' + p.avatar + '</div><div><h3>' + esc(p.name) +
-        (p.homework ? '<span title="Домашнее задание: ' + esc(p.homework) + '">📝</span>' : '') +
-        (fav ? '<span class="favEm" title="Любимая награда: ' + esc(fav.name) + '">' + fav.emoji + '</span>' : '') +
-        '</h3><span>' + age + ' ' + plural(age, ['год', 'года', 'лет']) + (p.birthDate ? ' • ' + new Date(p.birthDate).toLocaleDateString('ru-RU') : '') + '</span></div></div>' +
-        '<div class="kidLast">🕐 ' + last + '</div>' +
-        '<div class="kidSpark">' + spark + '<small>звёзды за 5 занятий</small></div>' +
-        '<div class="badges">' + (p.targetSounds.length ? p.targetSounds.map(function (s) { return '<b>[' + esc(s) + ']</b>'; }).join('') : '<b style="background:#9E8A66">звуки не выбраны</b>') +
-        (p.streak.current >= 3 ? '<b class="fire">🔥 серия ' + p.streak.current + '</b>' : '') +
-        '<b class="praise">🦜 ' + (p.praises || 0) + ' похвал</b></div>' +
-        '<button class="kidAch" data-ach="1"><span class="ttl">🏆 Достижения</span>' +
-        (last4.length ? last4.map(function (id) { var a = Achievements.byId(id); return a ? '<span class="mini" title="' + esc(a.name) + '">' + a.emoji + '</span>' : ''; }).join('') : '<span class="more">пока нет наград</span>') +
-        (more > 0 ? '<span class="more">+ ещё ' + more + '</span>' : '') + '</button>' +
-        '<p class="kidNote">' + esc(p.specialistNote || 'Заметок пока нет.') + '</p>' +
-        '<div class="kidStars">⭐ ' + Core.bankTotal(p) + '/21 • ' + p.achievements.length + ' наград</div>' +
-        '<div class="kidBtns"><button class="btnP small green" data-act="session">▶ Занятие</button>' +
-        '<button class="btnG small" data-act="edit">✏ Ред.</button>' +
-        '<button class="btnG small" data-act="chart">📊 Прогресс</button></div>';
-      d.querySelector('[data-ach]').addEventListener('click', function () {
-        self.switchChild(p, function () { $('#achChild').value = p.id; self.renderAchievements(); $('#cab-ach').scrollIntoView({ behavior: 'smooth' }); });
-      });
+      d.innerHTML =
+        '<div class="kidTop">' +
+          '<div class="kidAva">' + p.avatar + '</div>' +
+          '<div class="kidInfo">' +
+            '<h3>' + esc(p.name) + '</h3>' +
+            '<span>' + age + ' ' + plural(age, ['год', 'года', 'лет']) + '</span>' +
+            '<div class="kidStatus">' + (days === 0 ? '🟢 Был(а) сегодня' : '🕐 ' + last) + '</div>' +
+          '</div>' +
+          '<button class="iconSm" data-act="edit" aria-label="Редактировать">✏️</button>' +
+        '</div>' +
+        '<div class="kidStatsRow">' +
+          '<div class="statBlock"><b>⭐ ' + Core.bankTotal(p) + '</b><small>звёзд</small></div>' +
+          '<div class="statBlock"><b>🔥 ' + ((p.daily && p.daily.current) || 0) + '</b><small>серия</small></div>' +
+        '</div>' +
+        '<div class="kidTags">' +
+          (p.targetSounds.length ? p.targetSounds.map(function (s) { return '<span class="tag">[' + esc(s) + ']</span>'; }).join('') : '<span class="tag muted">Звуки не выбраны</span>') +
+        '</div>' +
+        '<div class="kidActions">' +
+          '<button class="btnP green full" data-act="session">▶ Начать занятие</button>' +
+        '</div>';
       d.querySelector('[data-act=session]').addEventListener('click', function () {
         if (S().session) { UI.toast('Сначала завершите текущее занятие ⏱'); return; }
         self.switchChild(p, function () { UI.startSession(p.id); });
       });
       d.querySelector('[data-act=edit]').addEventListener('click', function () { self.profileForm(p); });
-      d.querySelector('[data-act=chart]').addEventListener('click', function () {
-        self.switchChild(p, function () { self.prog.pid = p.id; self.renderProgress(); $('#cab-progress').scrollIntoView({ behavior: 'smooth' }); });
-      });
       grid.appendChild(d);
     });
     var add = document.createElement('button'); add.className = 'addCard'; add.innerHTML = '<b>＋</b>Добавить ребёнка';

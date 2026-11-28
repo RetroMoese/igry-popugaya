@@ -151,6 +151,16 @@ UI.profile = {
 
   /* ---------- линза: родитель ---------- */
   parentLens: function (p) {
+    var spec = {};
+    try { spec = JSON.parse(Adapters.storage.get('kesha_specialist') || '{}') || {}; } catch (e) {}
+    var specBlock = spec.name
+      ? '<div class="profCard" style="border-color:var(--sky);"><h3>👩‍⚕️ Ваш специалист</h3>' +
+        '<div style="display:flex;gap:12px;margin-top:10px;"><div style="font-size:30px;">👩‍⚕️</div><div>' +
+        '<b style="font-size:16px;">' + esc(spec.name) + '</b>' +
+        '<p style="font-size:12px;color:var(--ink-soft);margin:2px 0;">' + esc(spec.edu || '') + (spec.exp ? ' • Стаж: ' + esc(spec.exp) + ' лет' : '') + '</p>' +
+        (spec.quote ? '<p style="font-size:13px;font-style:italic;">«' + esc(spec.quote) + '»</p>' : '') +
+        '</div></div></div>'
+      : '';
     var rows = this.diary(p.id).map(function (s) {
       var d = new Date(s.date);
       return '<div class="profDiaryRow">' +
@@ -159,9 +169,14 @@ UI.profile = {
         (s.note ? '<div class="pdrNote">' + esc(s.note) + '</div>' : '') +
       '</div>';
     }).join('');
-    return '<div class="profCard"><h3>📝 Домашнее задание</h3>' +
+    return specBlock +
+      '<div class="profCard"><h3>📝 Домашнее задание</h3>' +
       '<textarea class="inp profHw" id="profHw" rows="3" placeholder="Например: автоматизировать [Р] в слогах по 5 минут в день">' + esc(p.homework || '') + '</textarea>' +
       '<button class="btnP green" id="profHwSave">💾 Сохранить</button></div>' +
+      '<div class="profCard" style="margin-top:14px;"><h3>✉️ Отправить задание родителю</h3>' +
+      '<p style="font-size:13px;color:var(--text-dim);margin-bottom:10px;">Письмо сформируется в вашем почтовом клиенте.</p>' +
+      '<input type="email" class="inp" id="parentEmail" placeholder="Email родителя (например, mama@mail.ru)" style="width:100%;margin-bottom:10px;">' +
+      '<button class="btnP sky" id="sendHwBtn">Отправить на почту</button></div>' +
       '<h3 class="profH3">📔 Дневник занятий</h3>' +
       '<div class="profDiary">' + (rows || '<div class="profEmpty">Занятий пока не было.</div>') + '</div>';
   },
@@ -170,6 +185,17 @@ UI.profile = {
     if (btn) btn.addEventListener('click', function () {
       Store.dispatch({ type: 'child/update', payload: { id: p.id, patch: { homework: $('#profHw').value.trim() } } });
       Toast.info('Домашнее задание сохранено 📝');
+    });
+    var sendBtn = $('#sendHwBtn');
+    if (sendBtn) sendBtn.addEventListener('click', function () {
+      var email = $('#parentEmail').value.trim();
+      var hwText = $('#profHw').value.trim();
+      if (!email || !email.includes('@')) { Toast.show({ kind: 'warn', text: 'Введите корректный Email' }); return; }
+      if (!hwText) { Toast.show({ kind: 'warn', text: 'Сначала сохраните задание' }); return; }
+      var subject = encodeURIComponent('Домашнее задание для ' + p.name + ' от логопеда');
+      var body = encodeURIComponent('Здравствуйте!\n\nЗадание для ' + p.name + ':\n\n' + hwText + '\n\n---\nОтправлено из приложения «Игры Попугая».\nСыграть в игры: ' + location.origin);
+      window.location.href = 'mailto:' + email + '?subject=' + subject + '&body=' + body;
+      Toast.info('Открываем почтовый клиент…');
     });
   },
 
