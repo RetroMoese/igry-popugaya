@@ -4,8 +4,8 @@
 var Achievements = {
   catalog: [
     { id: 'first', name: 'Первое занятие', emoji: '🐣', description: 'Сохранить первое занятие в журнале.', condition: function (s, c) { return s.sessions.some(function (x) { return x.pid === c.pid && x.entries.length > 0; }); } },
-    { id: 'explorer', name: 'Исследователь', emoji: '🧭', description: 'Открыть все 10 игр хотя бы один раз.', condition: function (s, c) { return c.child && c.child.gamesOpened.length >= 10; } },
-    { id: 'listener', name: 'Внимательный слушатель', emoji: '👂', description: 'Дослушать или прочитать инструкции всех 10 игр.', condition: function (s, c) { return c.child && c.child.listened.length >= 10; } },
+    { id: 'explorer', name: 'Исследователь', emoji: '🧭', description: 'Открыть все игры хотя бы один раз.', condition: function (s, c) { return c.child && c.child.gamesOpened.length >= Core.GAME_KEYS.length; } },
+    { id: 'listener', name: 'Внимательный слушатель', emoji: '👂', description: 'Дослушать или прочитать инструкции всех игр.', condition: function (s, c) { return c.child && c.child.listened.length >= Core.GAME_KEYS.length; } },
     { id: 'streak-3', name: 'Серия 3', emoji: '🔥', description: 'Три игры подряд на 3 звезды.', condition: function (s, c) { return c.child && c.child.streak.current >= 3; } },
     { id: 'streak-7', name: 'Серия 7', emoji: '⚡', description: 'Семь игр подряд на 3 звезды.', condition: function (s, c) { return c.child && c.child.streak.current >= 7; } },
     { id: 'perfect-odd', name: 'Логик', emoji: '🧠', description: '«Четвёртый лишний» без единой ошибки.', condition: function (s, c) { return c.game === 'odd' && c.metric.firstTry === c.metric.rounds; } },

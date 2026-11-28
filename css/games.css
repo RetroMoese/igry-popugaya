@@ -239,3 +239,16 @@ select.sel option{background:var(--surface);color:var(--ink)}
 .logic-opt{width:80px;height:80px;border-radius:20px;background:var(--surface2);border:3px solid var(--tiger);font-size:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s}
 .logic-opt.right{border-color:var(--leaf-deep);background:#E9F7DA}
 .logic-opt.wrong{border-color:var(--coral);animation:shake .4s}
+
+/* ---------- Paint: creative workshop ---------- */
+.paint-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:10px 12px;background:var(--panel-bg);border-bottom:2px solid var(--panel-line)}
+.paintGroup{display:flex;gap:7px;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1.5px solid var(--panel-line);border-radius:16px;padding:7px 9px}
+.colorDot{width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.5);cursor:pointer;transition:transform .12s var(--ease),border-color .12s}
+.colorDot.on{border-color:var(--gold);transform:scale(1.15);box-shadow:0 0 0 3px rgba(255,197,61,.35)}
+.sizeBtn{width:34px;height:34px;border-radius:10px;border:2px solid var(--panel-line);background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sizeBtn i{display:block;border-radius:50%;background:var(--text)}
+.sizeBtn.on{border-color:var(--gold);background:rgba(255,197,61,.25)}
+.paintToolBtn{min-height:44px;min-width:44px}
+.paintToolBtn.on{background:var(--gold);color:#071E18}
+#paintCanvas{touch-action:none;cursor:crosshair;background:#FFFFFF;border-radius:0}
+#paintStage{padding:0}

@@ -350,6 +350,7 @@ var Screens = {
     this.paused = false; $('#pause').hidden = true;
     UI.drawer.close(); UI.phone.close(); UI.tutorial.finish(false);
     Breath.hideRest(); UI.praise.hide();
+    UI.result.hide(); /* оверлей результата не должен перекрывать следующий экран */
     this.cur = id;
     var hub = id === 'hub';
     $('#btnBack').hidden = hub;

@@ -135,7 +135,23 @@ UI.profile = {
       '<div class="profFeed">' + (feed.length ? feed.map(function (f) {
         var d = new Date(f.date);
         return '<div class="profFeedRow"><small>' + d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</small><span>' + esc(f.text) + '</span></div>';
-      }).join('') : '<div class="profEmpty">Пока пусто — сыграйте первую игру!</div>') + '</div>';
+      }).join('') : '<div class="profEmpty">Пока пусто — сыграйте первую игру!</div>') + '</div>' +
+      this.drawingGallery(p);
+  },
+
+  /* 🎨 Мои рисунки: галерея из PaintStore (kesha_drawings_<pid>) */
+  drawingGallery: function (p) {
+    var list = (typeof PaintStore !== 'undefined') ? PaintStore.list(p.id) : [];
+    var body = list.length
+      ? list.slice().reverse().map(function (d) {
+          var dt = new Date(d.date);
+          return '<div class="drawingCard" data-draw="' + d.id + '" role="button" tabindex="0" aria-label="Открыть рисунок ' + esc(d.title) + '">' +
+            '<img src="' + d.dataUrl + '" alt="Мой рисунок: ' + esc(d.title) + '" loading="lazy">' +
+            '<span>' + esc(d.title) + ' • ' + dt.toLocaleDateString('ru-RU') + '</span>' +
+          '</div>';
+        }).join('')
+      : '<div class="profEmpty">Пока пусто. Сыграй в «Мастерскую» и нарисуй шедевр! 🎨</div>';
+    return '<h3 class="profH3">🎨 Мои рисунки</h3><div class="profGallery">' + body + '</div>';
   },
   levelProgress: function (lv) {
     if (!lv.next) return 1;
@@ -146,6 +162,31 @@ UI.profile = {
     var self = this;
     $$('#profBody [data-play]').forEach(function (b) {
       b.addEventListener('click', function () { AudioFX.click(); Screens.openGame(b.dataset.play); });
+    });
+    /* lightbox рисунка: просмотр на весь экран + удаление */
+    $$('#profBody [data-draw]').forEach(function (card) {
+      var open = function () {
+        var list = PaintStore.list(p.id);
+        var d = list.filter(function (x) { return x.id === card.dataset.draw; })[0];
+        if (!d) return;
+        var dt = new Date(d.date);
+        AudioFX.click();
+        UI.drawer.open('🎨 ' + d.title,
+          '<img src="' + d.dataUrl + '" alt="Мой рисунок: ' + esc(d.title) + '" style="width:100%;border-radius:14px;background:#fff;border:2px solid var(--line)">' +
+          '<p class="lead" style="margin-top:10px;">' + esc(d.title) + ' • ' + dt.toLocaleDateString('ru-RU') + ' ' + dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</p>' +
+          '<div class="dActions"><button class="btnG danger" id="drawDel">🗑 Удалить</button><button class="btnG" id="drawClose">Закрыть</button></div>',
+          function () {
+            $('#drawClose').addEventListener('click', function () { UI.drawer.close(); });
+            $('#drawDel').addEventListener('click', function () {
+              PaintStore.remove(p.id, d.id);
+              UI.drawer.close();
+              Toast.info('Рисунок удалён 🗑');
+              self.render();
+            });
+          }, { wide: true });
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
   },
 

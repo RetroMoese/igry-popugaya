@@ -11,7 +11,7 @@ var MazeGame = {
 
   _canvas: null, _ctx: null, _drawing: false, _won: false,
   _path: null, _start: null, _end: null, _pathWidth: 40, _boundUp: false,
-  _last: null, /* последняя точка курсора — от неё рисуется след */
+  _last: null, _hintAt: 0, /* след + троттлинг подсказки старта */
 
   start: function () { this._init(); },
   cleanup: function () { this._drawing = false; },
@@ -86,10 +86,17 @@ var MazeGame = {
     if (this._won) return;
     var rect = this._canvas.getBoundingClientRect();
     var x = e.clientX - rect.left, y = e.clientY - rect.top;
-    if (Math.hypot(x - this._start.x, y - this._start.y) < 30) {
+    if (Math.hypot(x - this._start.x, y - this._start.y) < 44) {
       this._drawing = true; this._last = { x: x, y: y };
       this._dot(x, y);
       AudioFX.click();
+    } else {
+      /* молчание выглядело как «не рисует» — подсказываем, где старт */
+      var now = Adapters.perf();
+      if (!this._hintAt || now - this._hintAt > 2500) {
+        this._hintAt = now;
+        UI.toast('Начни с синего кружка 🦜', { label: 'К старту', fn: this._buildLevel.bind(this) });
+      }
     }
   },
 

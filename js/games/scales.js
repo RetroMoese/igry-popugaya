@@ -13,6 +13,7 @@ var ScalesGame = {
   _EMOJI: { 1: '🍎', 2: '🍓', 3: '⭐', 4: '🎁', 5: '🍇', 6: '🐝', 7: '🍪' },
 
   target: 0, current: 0, isPlaying: false,
+  _over: false, /* перебор уже был: второй подряд — проигрыш */
   _bound: false, _drag: null, _dx: 0, _dy: 0,
 
   start: function () { this._bind(); this.restart(); },
@@ -29,7 +30,13 @@ var ScalesGame = {
     stage.addEventListener('pointerdown', function (e) {
       if (!self.isPlaying) return;
       var item = e.target.closest('.scale-weight');
-      if (!item || item.parentElement.id === 'scalesRightPan') return; /* лежащие в чаше не трогаем */
+      if (!item) return;
+      var fromBowl = item.parentElement.id === 'scalesRightPan';
+      if (fromBowl) {
+        /* вытаскиваем обратно: сумма уменьшается, перебор может «рассосаться» */
+        self.current -= parseInt(item.dataset.val, 10);
+        self.checkBalance();
+      }
       var rect = item.getBoundingClientRect();
       self._dx = e.clientX - rect.left; self._dy = e.clientY - rect.top;
       self._drag = item;
@@ -100,19 +107,33 @@ var ScalesGame = {
     $('#scalesRightDisplay').textContent = this.current;
     $('#scalesPanSum').textContent = this.current;
     if (this.current === this.target) {
+      this._over = false;
       this.isPlaying = false;
       AudioFX.success(); UI.mascot.pose('happy');
       award('scales', 3, ['Уровень пройден! Весы уравновешены.'], { score: 3 });
       UI.result.show({ emoji: '⚖️', title: 'Идеальный баланс!', stars: 3, lines: ['Сумма совпала!'], replay: this.restart.bind(this) });
     } else if (this.current > this.target) {
-      AudioFX.wrong();
-      UI.toast('Перебор! Весы качнулись ⚖️', { label: 'Сброс', fn: this.restart.bind(this) });
+      if (this._over) {
+        /* второй перебор подряд — весы падают: проигрыш */
+        this.isPlaying = false; this._over = false;
+        AudioFX.wrong(); UI.mascot.pose('sad');
+        UI.result.show({ emoji: '💥', title: 'Весы упали!', stars: 0, lines: ['Перебор два раза подряд.', 'Вытащи лишнее или нажми ↻'], replay: this.restart.bind(this) });
+      } else {
+        this._over = true;
+        AudioFX.wrong();
+        UI.toast('Перебор! Ещё один предмет — и весы упадут ⚖️', { label: 'Сброс', fn: this.restart.bind(this) });
+      }
+    } else {
+      this._over = false; /* вытаскивание исправило перебор */
     }
   },
 
   restart: function () {
     if (!this._bound) this._bind();
     this._dropCancel();
+    this._over = false;
+    var ghost = document.querySelector('body > .scale-weight'); /* предмет, «застрявший» в руке */
+    if (ghost) ghost.remove();
     this.current = 0;
     this.target = 3 + Math.floor(Adapters.random() * 5); /* 3–7 */
     $('#scalesLeftDisplay').textContent = this.target;
