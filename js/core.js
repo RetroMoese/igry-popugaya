@@ -253,6 +253,20 @@ Core.buildReport = function (state, opt, nowMs) {
 
 /* ---- state shape, defaults, normalization ---- */
 Core.emptyBest = function () { return { ship: 0, odd: 0, balloon: 0, rhythm: 0, hard: 0, syll: 0, math: 0 }; };
+/* дневная цель: столько звёзд нужно набрать за день, чтобы закрыть цель */
+Core.GOAL_STARS = 5;
+/* уровни аватара для экрана профиля */
+Core.LEVELS = [
+  { min: 0, emoji: '🥚', name: 'Новичок' },
+  { min: 10, emoji: '🐣', name: 'Ученик' },
+  { min: 30, emoji: '🦜', name: 'Говорун' },
+  { min: 60, emoji: '🏆', name: 'Мастер' }
+];
+Core.levelOf = function (totalStars) {
+  var lv = Core.LEVELS[0];
+  for (var i = 0; i < Core.LEVELS.length; i++) { if ((totalStars || 0) >= Core.LEVELS[i].min) lv = Core.LEVELS[i]; }
+  return lv;
+};
 Core.defaultSettings = function () {
   return {
     theme: 'jungle', cursorSize: 'normal', motion: 'full', sound: true, volume: .9,
@@ -289,6 +303,10 @@ Core.normalizeProfile = function (p, nowMs) {
     achievements: achievements,
     achievementLog: p.achievementLog || [],
     streak: { current: streak.current || 0, best: streak.best || 0 },
+    daily: (function () {
+      var d = (p.daily && typeof p.daily === 'object') ? p.daily : {};
+      return { lastDay: d.lastDay || null, current: d.current || 0, best: d.best || 0, days: Object.assign({}, d.days || {}) };
+    })(),
     praises: p.praises || 0,
     best: Object.assign(Core.emptyBest(), p.best || {}),
     gamesOpened: p.gamesOpened || [],

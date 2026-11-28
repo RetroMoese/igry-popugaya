@@ -49,6 +49,7 @@
 <script defer src="js/games/math.js"></script>
 <script defer src="js/games/registry.js"></script>
 <script defer src="js/ui/cabinet.js"></script>
+<script defer src="js/ui/streak.js"></script>
 <script defer src="js/wiring.js"></script>
 <script defer src="js/boot.js"></script>
 </head>
@@ -115,7 +116,8 @@
   <button class="chip" id="sessChip" hidden title="Идёт занятие">
     <i></i>⏱ <span id="sessTime">0:00</span>
   </button>
-  <div class="chip" id="bank" title="Звёзды ребёнка">⭐ <span id="bankVal">0/21</span></div>
+  <div class="chip" id="bank" title="Звёзды ребёнка" aria-live="polite">⭐ <span id="bankVal">0/21</span></div>
+  <div class="chip" id="streakChip" title="Серия дней" aria-live="polite" hidden>🔥 <span id="streakVal">0</span></div>
   <button class="chip" id="micChip" title="Микрофон" aria-label="Микрофон"><i id="micDot"></i>🎤</button>
   <button class="chip" id="btnSound" title="Звук" aria-label="Звук">🔊</button>
   <button class="chip" id="btnPhone" title="Открыть на телефоне" aria-label="Открыть на телефоне">📲</button>
@@ -210,6 +212,11 @@
         <button class="cta sky" id="heroPhone">📲 На телефон</button>
       </div>
     </div>
+  </div>
+
+  <div id="dailyGoal" class="dailyGoal" aria-live="polite">
+    <div class="dgHead"><b>🎯 Цель на сегодня</b><span id="dgCount">0/5 ⭐</span></div>
+    <div class="dgBar"><i id="dgFill"></i></div>
   </div>
 
   <h2 class="sectTitle" id="games">

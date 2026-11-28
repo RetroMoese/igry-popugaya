@@ -126,3 +126,12 @@
 .aboutChips b{display:block;font-size:20px;margin-bottom:4px}
 footer{position:relative;z-index:1;text-align:center;padding:24px 16px calc(30px + var(--safeB));color:var(--text-dim);font-size:13px;font-weight:700}
 
+
+/* ---------- дневная цель (streak.js) ---------- */
+.dailyGoal{position:relative;z-index:1;margin:18px auto 6px;width:min(560px,92vw);background:var(--panel-bg);border:2px solid var(--panel-line);border-radius:16px;padding:10px 14px;backdrop-filter:blur(6px)}
+.dailyGoal .dgHead{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--disp);font-size:14px;color:var(--text);margin-bottom:6px}
+.dailyGoal .dgHead span{font-weight:900;color:var(--gold)}
+.dailyGoal .dgBar{height:12px;border-radius:999px;background:var(--track);overflow:hidden}
+.dailyGoal .dgBar i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--tiger-soft),var(--gold));border-radius:999px;transition:transform .5s var(--ease)}
+.dailyGoal.done .dgBar i{background:linear-gradient(90deg,var(--leaf-deep),var(--leaf))}
+.dailyGoal.done .dgHead b::after{content:' ✅'}

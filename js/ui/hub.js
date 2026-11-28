@@ -53,6 +53,7 @@ UI.refreshHeader = function () {
     var n = p ? (p.best[el.dataset.best] || 0) : 0;
     el.innerHTML = [0, 1, 2].map(function (i) { return '<span class="' + (i < n ? 'lit' : '') + '">' + (i < n ? '★' : '☆') + '</span>'; }).join('');
   });
+  if (typeof Streak !== 'undefined') Streak.render(); /* чип серии + цель дня */
 };
 
 UI.renderShelf = function () {

@@ -148,6 +148,7 @@ function award(game, stars, lines, metric) {
   if (stars > (p.best[game] || 0)) best[game] = stars;
   var cur = stars === 3 ? (p.streak.current || 0) + 1 : 0;
   Store.dispatch({ type: 'child/update', payload: { id: p.id, patch: { best: best, streak: { current: cur, best: Math.max(p.streak.best || 0, cur) } } } });
+  if (typeof Streak !== 'undefined') Streak.onStars(p.id, stars); /* дневная серия и цель */
   if (S().session) Store.dispatch({ type: 'session/entry', payload: { game: game, stars: stars, info: lines } });
   UI.refreshHeader();
   Achievements.check({ game: game, metric: metric || {} });
