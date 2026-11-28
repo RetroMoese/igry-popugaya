@@ -1,0 +1,113 @@
+/* css/responsive.css — механический сплит из styles.css, секции: hover-only + responsive */
+/* ---------- hover only where a real pointer exists ---------- */
+@media (hover:hover){
+  ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--tiger))}
+  button.chip:hover{background:var(--chip-line)}
+  #btnBack:hover{transform:translateY(-2px)}
+  .hnav a:hover{color:var(--text);background:var(--chip-bg)}
+  .cta:hover{transform:translateY(-2px)}
+  .gcard:hover{transform:translateY(-2px) rotate(-.3deg);box-shadow:0 18px 36px rgba(0,0,0,.36)}
+  .gcard:hover::after{left:130%}
+  .infoBtn:hover{background:var(--gold);transform:translateY(-2px)}
+  .mascotWrap:hover #wingL{transform:rotate(-10deg)}
+  .sticker.on:hover .disc{transform:scale(1.08) rotate(-5deg)}
+  .micToggle:hover{background:var(--chip-line)}
+  .tool:hover{background:var(--tiger);border-color:var(--gold);color:#fff}
+  .hintBtn:hover,.nextBtn:hover,.btnP:hover,.sayBig:hover{transform:translateY(-2px);filter:brightness(1.06)}
+  .btnG:hover{background:var(--gold);border-color:var(--ink);color:#071E18}
+  .btnG.danger:hover{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .kidCard:hover{transform:translateY(-2px)}
+  .addCard:hover{background:var(--chip-line);border-color:var(--gold)}
+  .jRow:hover{border-color:var(--tiger)}
+  .iconSm:hover{background:var(--gold);color:#071E18}
+  .iconSm.del:hover{background:var(--coral);color:#fff}
+  .xBtn:hover{background:var(--coral);color:#fff;transform:rotate(90deg)}
+  .tabsIn a:hover{background:var(--chip-bg);color:var(--text)}
+  .ocard:hover{transform:translateY(-2px) scale(1.02)}
+  .mathOpt:hover{transform:translateY(-2px);background:var(--surface2)}
+  .hmBtn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+  .slot:hover{background:var(--chip-bg)}
+  .pick:hover,.achCard:hover{transform:translateY(-2px)}
+  .achCard:hover{border-color:var(--tiger)}
+  .fchip:hover{background:var(--chip-line)}
+  .kidAch:hover{border-color:var(--gold)}
+  .kidPickRow:hover{border-color:var(--tiger)}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .gbody p{min-height:40px}
+}
+@media (max-width:900px){
+  .hnav{display:none}
+  #logoBtn b{display:none}
+  .hero{flex-direction:column;text-align:center;padding-top:20px;gap:8px}
+  .bubble{right:-14px;top:-18px;max-width:160px;font-size:12.5px}
+  .heroBtns,.heroChips{justify-content:center}
+  .schedGrid{display:none}
+  .schedList{display:flex}
+}
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr}
+  .gbody p{min-height:0}
+}
+@media (max-width:600px){
+  :root{--hdr:56px;--tabs:46px}
+  #hdr{gap:5px;padding-left:7px;padding-right:7px}
+  .chip{padding:8px 9px;font-size:12.5px;gap:5px}
+  #childName,#btnCabinet span{display:none}
+  #hdrTitle{font-size:13px;max-width:64px}
+  #btnBack{padding:9px 10px;font-size:13px}
+  #bank{padding:8px}
+  #bankVal{min-width:30px}
+  .oddGrid{grid-template-columns:repeat(2,minmax(118px,1fr))}
+  .micGroup{order:-2;flex-basis:100%;gap:8px}
+  .micToggle{flex:1 1 100%;order:-1;min-height:56px;font-size:15px}
+  .micLong{display:none}
+  .micShort{display:inline}
+  .windBtn{order:-1;flex-basis:100%;height:56px}
+  .dock{gap:8px}
+  .dockTools{flex:1 1 100%;order:1;justify-content:space-between;gap:8px}
+  .tool{min-width:44px;min-height:44px}
+  .stage-hint{font-size:12px;top:50px;padding:8px 14px}
+  .gauge{width:46%;padding:7px 10px}
+  .pacer{width:82px;top:50px}
+  .pacer .ring{width:56px;height:56px}
+  .pacer .core{width:26px;height:26px}
+  .cabSec{padding:18px 14px 0}
+  .grid,.shelfBox,#about,.sectTitle,.hero{padding-left:14px;padding-right:14px}
+  .jNote{flex-basis:100%;order:5}
+  .jBtns{margin-left:auto}
+  .sticker{width:76px}
+  .sticker .disc{width:58px;height:58px;font-size:27px}
+  .panel{padding:18px;border-radius:20px}
+  #phQr{width:176px;height:176px}
+  .kidGrid,.achGrid{grid-template-columns:1fr}
+  .hmBtn{min-height:108px;font-size:19px}
+  #kidFab{display:flex}
+  #keshaSays{right:50%;translate:50% 0;bottom:calc(var(--dockH) + 14px + var(--safeB));width:min(360px,calc(100vw - 24px))}
+  #keshaSays::after{right:50%;margin-right:-10px}
+  .blob{filter:none;opacity:.16}
+  #hdr,.dock,.tabs,.shelfInner,.aboutBox,.scrim,#drawer .dScrim{backdrop-filter:none}
+  .featherFx{display:none}
+  .tutMascot{width:min(160px,44vw)}
+  .setRow .inp,.setRow select.inp{flex:1 1 100%}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .stage-hint{display:none}
+  .windBtn{height:46px;font-size:15px}
+  .micToggle{min-height:44px}
+  .dock{gap:6px;padding-top:6px}
+  .tool{width:42px;height:42px;font-size:16px}
+  .pacer{display:none}
+  .hero{padding-top:10px}
+  .mascotWrap{width:128px}
+  .tutMascot{width:110px}
+}
+@media (hover:none){
+  body,button,a,[role="button"],select,input,.gcard,.ocard,.pick,.pickS,.sticker,.mathOpt,.slot,.achCard,label,[data-cursor="eye"],.infoSec,.jRow{cursor:auto}
+  body.cursor-idle::after{display:none}
+  .keyHint,.ocard .key,.tutHint{display:none}
+}
+

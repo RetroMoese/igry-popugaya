@@ -1,0 +1,19 @@
+/* css/print.css — механический сплит из styles.css, секции: print: journal only (последняя строка 923 без \\n) */
+/* ---------- print: journal only ---------- */
+@media print{
+  body{background:#fff!important;color:#000!important;cursor:auto}
+  #bg,#grain,#birdLayer,#hdr,#toasts,#fx,#keshaSays,.featherFx,.scrim,#drawer,#kidFab{display:none!important}
+  main{padding:0!important}
+  .screen{display:none!important;animation:none!important}
+  #screen-cabinet{display:block!important;padding:0!important}
+  .tabs,.cabSec{display:none!important}
+  #cab-journal{display:block!important;padding:0!important;max-width:none}
+  .jTools,.jBtns,.cabHead .sub,#jCount,.chipRow{display:none!important}
+  #printHead{display:block!important;margin-bottom:12px;border-bottom:2px solid #000;padding-bottom:8px}
+  #printHead h1{font-size:18px;font-family:var(--disp);color:#000}
+  #printHead p{font-size:12px;color:#000}
+  .cabHead h2{color:#000}
+  .jRow{background:#fff!important;color:#000!important;border:1px solid #666!important;break-inside:avoid;box-shadow:none!important;animation:none!important}
+  .jGames span,.jDate,.jDate small,.jStars,.jNote,.jKid{color:#000!important;background:#fff!important;border-color:#999!important}
+  .empty{color:#000!important;border-color:#999!important;background:#fff!important}
+}

@@ -1,0 +1,26 @@
+/* css/background.css — механический сплит из styles.css, секции: ambient background (#bg, blobs, leaves, birds, grain) */
+/* ---------- ambient background ---------- */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,var(--bg-a) 0%,var(--bg-b) 46%,var(--bg-c) 100%)}
+#sun{position:absolute;top:-12vmin;right:-8vmin;width:52vmin;height:52vmin;border-radius:50%;background:radial-gradient(circle,#FFE9A8 0%,rgba(255,197,61,.5) 28%,rgba(255,122,26,.16) 55%,transparent 72%);animation:sunPulse 9s cubic-bezier(.45,0,.55,1) infinite}
+html[data-theme="dark"] #sun{opacity:.45}
+html[data-theme="light"] #sun{opacity:.8}
+@keyframes sunPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.28}
+#blobA{width:44vmax;height:44vmax;left:-14vmax;top:22vh;background:radial-gradient(circle,var(--leaf),transparent 65%);animation:driftA 26s cubic-bezier(.45,0,.55,1) infinite alternate}
+#blobB{width:38vmax;height:38vmax;right:-12vmax;bottom:-10vh;background:radial-gradient(circle,var(--berry),transparent 65%);opacity:.16;animation:driftB 32s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes driftA{to{transform:translate(9vmax,-7vh)}}
+@keyframes driftB{to{transform:translate(-8vmax,-9vh)}}
+.leafLayer{position:absolute;left:0;right:0;bottom:0;width:100%;height:26vh;min-height:150px}
+.leafLayer svg{width:100%;height:100%;display:block}
+html[data-theme="light"] .leafLayer{opacity:.35}
+#grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+.leafP{position:absolute;top:-6vh;opacity:.5;animation:leafFall linear infinite}
+@keyframes leafFall{0%{transform:translate(0,-6vh) rotate(0)}50%{transform:translate(6vw,50vh) rotate(160deg)}100%{transform:translate(-3vw,108vh) rotate(340deg)}}
+#birdLayer{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.bird{position:absolute;font-size:26px;animation:birdFly 9s linear forwards}
+.bird span{display:inline-block;animation:flap .35s var(--ease) infinite alternate}
+@keyframes birdFly{from{transform:translateX(-8vw)}to{transform:translateX(112vw)}}
+@keyframes flap{to{transform:scaleY(.55)}}
+.featherFx{position:fixed;z-index:121;width:28px;height:28px;pointer-events:none;animation:featherFall 1.2s var(--ease) forwards}
+@keyframes featherFall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(-16px,74px) rotate(-120deg)}}
+

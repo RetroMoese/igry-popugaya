@@ -1,0 +1,9 @@
+/* css/a11y.css — механический сплит из styles.css, секции: reduced motion */
+/* ---------- reduced motion ---------- */
+html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+html[data-motion="reduced"] .leafP,html[data-motion="reduced"] #birdLayer,html[data-motion="reduced"] .featherFx{display:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important;scroll-behavior:auto!important}
+  .leafP,#birdLayer,.featherFx{display:none}
+}
+
