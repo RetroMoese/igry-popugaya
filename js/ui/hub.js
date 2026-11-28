@@ -2,9 +2,11 @@
 'use strict';
 /* ==================== UI: drawer, download, mic autocalibration ==================== */
 UI.drawer = {
-  open: function (title, html, onMount) {
-    $('#dPanel').innerHTML = '<button class="xBtn" id="dClose" aria-label="Закрыть">✕</button><h2>' + esc(title) + '</h2>' + html;
-    $('#drawer').hidden = false; $('#dPanel').scrollTop = 0;
+  open: function (title, html, onMount, opts) {
+    var panel = $('#dPanel');
+    panel.innerHTML = '<button class="xBtn" id="dClose" aria-label="Закрыть">✕</button><h2>' + esc(title) + '</h2>' + html;
+    panel.classList.toggle('wide', !!(opts && opts.wide));
+    $('#drawer').hidden = false; panel.scrollTop = 0;
     $('#dClose').addEventListener('click', function () { UI.drawer.close(); });
     if (onMount) onMount();
     var g = GameRegistry[Screens.cur]; if (g && g.pause) g.pause();
@@ -12,6 +14,7 @@ UI.drawer = {
   close: function () {
     if ($('#drawer').hidden) return;
     $('#drawer').hidden = true; $('#dPanel').innerHTML = '';
+    $('#dPanel').classList.remove('wide');
     var g = GameRegistry[Screens.cur]; if (g && g.resume && !Screens.paused) g.resume();
   },
   isOpen: function () { return !$('#drawer').hidden; }

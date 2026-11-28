@@ -11,6 +11,7 @@ var MazeGame = {
 
   _canvas: null, _ctx: null, _drawing: false, _won: false,
   _path: null, _start: null, _end: null, _pathWidth: 40, _boundUp: false,
+  _last: null, /* последняя точка курсора — от неё рисуется след */
 
   start: function () { this._init(); },
   cleanup: function () { this._drawing = false; },
@@ -73,11 +74,23 @@ var MazeGame = {
     ctx.fillText('🏆', this._end.x - 10, this._end.y + 7);
   },
 
+  /* курсор в виде круга: рисуем точку там, где ведут */
+  _dot: function (x, y) {
+    var ctx = this._ctx;
+    ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2);
+    ctx.fillStyle = '#FF4D5E'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#FFF6E3'; ctx.stroke();
+  },
+
   _onDown: function (e) {
     if (this._won) return;
     var rect = this._canvas.getBoundingClientRect();
     var x = e.clientX - rect.left, y = e.clientY - rect.top;
-    if (Math.hypot(x - this._start.x, y - this._start.y) < 30) { this._drawing = true; AudioFX.click(); }
+    if (Math.hypot(x - this._start.x, y - this._start.y) < 30) {
+      this._drawing = true; this._last = { x: x, y: y };
+      this._dot(x, y);
+      AudioFX.click();
+    }
   },
 
   _onMove: function (e) {
@@ -90,6 +103,16 @@ var MazeGame = {
       UI.toast('Вышел за линию 🌀', { label: 'Сначала', fn: this._buildLevel.bind(this) });
       return;
     }
+    /* след: линия от прошлой точки + круг-курсор */
+    var ctx = this._ctx;
+    ctx.beginPath();
+    ctx.moveTo(this._last.x, this._last.y);
+    ctx.lineTo(x, y);
+    ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#FF4D5E';
+    ctx.stroke();
+    this._dot(x, y);
+    this._last = { x: x, y: y };
     if (Math.hypot(x - this._end.x, y - this._end.y) < 30) {
       this._drawing = false; this._won = true;
       AudioFX.success();

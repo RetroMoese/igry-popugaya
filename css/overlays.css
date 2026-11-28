@@ -61,6 +61,7 @@
 #drawer{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;padding:16px}
 #drawer .dScrim{position:absolute;inset:0;background:var(--scrim);backdrop-filter:blur(4px);animation:fadeIn .25s var(--ease) both}
 .dPanel{position:relative;width:min(540px,100%);max-height:calc(90vh - var(--safeT) - var(--safeB));background:var(--surface);color:var(--ink);border-radius:24px;border:3px solid var(--gold);padding:calc(22px + var(--safeT)) 22px calc(22px + var(--safeB));overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:modalIn .3s var(--pop) both}
+.dPanel.wide{width:min(760px,100%)}
 @keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes sheetIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media (max-width:600px){

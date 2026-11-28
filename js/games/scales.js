@@ -1,65 +1,104 @@
-/* js/games/scales.js — «Математические весы»: drag-and-drop гирь на правую чашу,
-   сумма должна совпасть с весом на левой. Чистый DOM + Pointer Events.
+/* js/games/scales.js — «Математические весы»: перетаскивай предметы на правую чашу,
+   чтобы сумма совпала с весом на левой. Предметы — эмодзи (яблоко = 1, две ягоды = 2 …).
+   Drag через window-слушатели (мышь и палец), без pointer capture; прилипание к чаше.
    Глобал: ScalesGame (подключается в games/registry.js). Читает: $, Adapters, AudioFX, award, UI. */
 'use strict';
 var ScalesGame = {
   id: 'scales', name: 'Математические весы', emoji: '⚖️', color: '#1F8A70',
-  skill: 'счёт и композиция числа', desc: 'Перетаскивай гири на правую чашу, чтобы сумма совпала с весом на левой.',
+  skill: 'счёт и композиция числа', desc: 'Перетаскивай предметы на правую чашу, чтобы сумма совпала с весом на левой.',
   artBg: 'linear-gradient(160deg,#D8F3E8,#7ED9BC 55%,#1F8A70)',
   art: function () { return '<div style="font-size:50px;line-height:1">⚖️</div>'; },
 
-  target: 0, current: 0, isPlaying: false, _dom: null,
-  _drag: null, _dx: 0, _dy: 0,
+  /* предмет со значением N = N одинаковых эмодзи: считай и складывай */
+  _EMOJI: { 1: '🍎', 2: '🍓', 3: '⭐', 4: '🎁', 5: '🍇', 6: '🐝', 7: '🍪' },
 
-  start: function () { this._bindDom(); this.restart(); },
-  cleanup: function () { this.isPlaying = false; this._drag = null; },
+  target: 0, current: 0, isPlaying: false,
+  _bound: false, _drag: null, _dx: 0, _dy: 0,
+
+  start: function () { this._bind(); this.restart(); },
+  cleanup: function () { this.isPlaying = false; this._dropCancel(); },
   pause: function () { this.isPlaying = false; },
   resume: function () { this.isPlaying = true; },
   resize: function () {},
 
-  /* слушатели вешаем один раз — повторный start() их не дублирует */
-  _bindDom: function () {
-    if (this._dom) return;
-    var self = this, stage = $('#scalesStage'), pan = $('#scalesRightPan');
+  /* слушатели вешаем один за всё время страницы — повторный start() их не дублирует */
+  _bind: function () {
+    if (this._bound) return;
+    var self = this, stage = $('#scalesStage');
+
     stage.addEventListener('pointerdown', function (e) {
+      if (!self.isPlaying) return;
       var item = e.target.closest('.scale-weight');
-      if (!item || !self.isPlaying || item.parentElement === pan) return; /* лежащую гирю не таскаем */
-      self._drag = item;
+      if (!item || item.parentElement.id === 'scalesRightPan') return; /* лежащие в чаше не трогаем */
       var rect = item.getBoundingClientRect();
       self._dx = e.clientX - rect.left; self._dy = e.clientY - rect.top;
-      item.classList.add('dragging'); item.style.opacity = '1';
+      self._drag = item;
+      item.classList.add('dragging');
+      item.style.width = rect.width + 'px'; item.style.height = rect.height + 'px';
+      item.style.margin = '0';
       item.style.position = 'fixed'; item.style.zIndex = '1000';
       item.style.left = (e.clientX - self._dx) + 'px'; item.style.top = (e.clientY - self._dy) + 'px';
-      try { item.setPointerCapture(e.pointerId); } catch (err) {}
+      document.body.appendChild(item); /* над всем интерфейсом, ничего не обрезает */
       e.preventDefault();
     });
-    stage.addEventListener('pointermove', function (e) {
+
+    window.addEventListener('pointermove', function (e) {
       if (!self._drag) return;
       self._drag.style.left = (e.clientX - self._dx) + 'px';
       self._drag.style.top = (e.clientY - self._dy) + 'px';
       e.preventDefault();
     });
-    stage.addEventListener('pointerup', function (e) {
+
+    window.addEventListener('pointerup', function (e) {
       if (!self._drag) return;
       var item = self._drag; self._drag = null;
+      var bowl = $('#scalesRightPan'), r = bowl.getBoundingClientRect();
+      var hit = e.clientX >= r.left - 22 && e.clientX <= r.right + 22 && e.clientY >= r.top - 26 && e.clientY <= r.bottom + 18;
       item.classList.remove('dragging');
-      item.style.position = ''; item.style.left = ''; item.style.top = ''; item.style.zIndex = '';
-      try { item.releasePointerCapture(e.pointerId); } catch (err) {}
-      var r = pan.getBoundingClientRect();
-      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-        pan.appendChild(item);
-        self.current += parseInt(item.dataset.val, 10);
-        self.checkBalance();
-      }
+      self._dropX = e.clientX; self._dropY = e.clientY;
+      if (hit) self._place(item); else self._return(item);
     });
+
     $('#scalesRestart').addEventListener('click', function () { AudioFX.click(); self.restart(); });
-    this._dom = { stage: stage, pan: pan };
+    this._bound = true;
   },
 
+  /* прилипание к чаше: предмет возвращается в поток и «доскользывает» на место */
+  _place: function (item) {
+    var val = parseInt(item.dataset.val, 10);
+    var dropX = this._dropX, dropY = this._dropY;
+    item.style.cssText = ''; item.style.opacity = '0';
+    $('#scalesRightPan').appendChild(item);
+    var rect = item.getBoundingClientRect();
+    item.style.transform = 'translate(' + (dropX - rect.left - rect.width / 2) + 'px,' + (dropY - rect.top - rect.height / 2) + 'px) scale(1.1)';
+    item.style.transition = 'transform .18s ease-out, opacity .1s';
+    item.style.opacity = '1';
+    requestAnimationFrame(function () {
+      item.style.transform = 'translate(0,0) scale(1)';
+      setTimeout(function () { item.style.transition = ''; item.style.transform = ''; }, 220);
+    });
+    this.current += val;
+    AudioFX.click();
+    this.checkBalance();
+  },
+
+  _return: function (item) {
+    item.style.cssText = '';
+    $('#scalesPool').appendChild(item);
+  },
+
+  _dropCancel: function () {
+    if (this._drag) { this._return(this._drag); this._drag = null; }
+  },
+
+  /* точка отпускания — для анимации прилипания */
+  _dropX: 0, _dropY: 0,
+
   checkBalance: function () {
-    var tilt = Math.max(-15, Math.min(15, (this.current - this.target) * 5));
-    $('#scalesBeam').style.transform = 'rotate(' + tilt + 'deg)';
+    var tilt = Math.max(-14, Math.min(14, (this.current - this.target) * 4.5));
+    $('#scalesBeam').style.transform = 'translateX(-50%) rotate(' + tilt + 'deg)';
     $('#scalesRightDisplay').textContent = this.current;
+    $('#scalesPanSum').textContent = this.current;
     if (this.current === this.target) {
       this.isPlaying = false;
       AudioFX.success(); UI.mascot.pose('happy');
@@ -72,17 +111,21 @@ var ScalesGame = {
   },
 
   restart: function () {
-    if (!this._dom) this._bindDom();
+    if (!this._bound) this._bind();
+    this._dropCancel();
     this.current = 0;
     this.target = 3 + Math.floor(Adapters.random() * 5); /* 3–7 */
     $('#scalesLeftDisplay').textContent = this.target;
     $('#scalesRightDisplay').textContent = '0';
-    $('#scalesBeam').style.transform = 'rotate(0deg)';
-    $('#scalesRightPan').querySelectorAll('.scale-weight').forEach(function (w) { w.remove(); });
+    $('#scalesPanSum').textContent = '0';
+    $('#scalesBeam').style.transform = 'translateX(-50%) rotate(0deg)';
+    var bowl = $('#scalesRightPan');
+    bowl.querySelectorAll('.scale-weight').forEach(function (w) { w.remove(); });
     var pool = $('#scalesPool'); pool.innerHTML = '';
     for (var i = 1; i <= this.target; i++) {
       var w = document.createElement('div');
-      w.className = 'scale-weight'; w.dataset.val = i; w.textContent = i;
+      w.className = 'scale-weight'; w.dataset.val = i;
+      w.innerHTML = '<span class="wEmoji">' + this._EMOJI[i] + '</span><span class="wVal">' + i + '</span>';
       pool.appendChild(w);
     }
     this.isPlaying = true;

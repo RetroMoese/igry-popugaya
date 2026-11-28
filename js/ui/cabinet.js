@@ -339,7 +339,7 @@ var Cabinet = {
           });
           $('#pDel').addEventListener('click', function () { UI.drawer.close(); self.deleteProfile(p); });
         }
-      });
+      }, { wide: true }); /* панель добавления/редактирования ребёнка — шире остальных */
   },
   giftDrawer: function (p) {
     var self = this;

@@ -585,12 +585,21 @@
 <!-- SCALES: математические весы -->
 <section class="screen" id="screen-scales" hidden>
   <div class="centerCol">
-    <div class="roundBar"><div class="hudChip">Уравняй весы ⚖️</div></div>
+    <div class="roundBar"><div class="hudChip">Уравняй весы ⚖️</div><div class="hudChip">Сумма: <b id="scalesRightDisplay">0</b></div></div>
     <div class="scales-container" id="scalesStage">
-      <div class="scales-beam-wrap">
+      <div class="scales-frame">
+        <div class="scales-knob"></div>
+        <div class="scales-post"></div>
+        <div class="scales-base"></div>
         <div class="scales-beam" id="scalesBeam">
-          <div class="scales-pan left"><span class="pan-label">Вес:</span><b id="scalesLeftDisplay">5</b></div>
-          <div class="scales-pan right" id="scalesRightPan"><span class="pan-label">Сумма:</span><b id="scalesRightDisplay">0</b></div>
+          <div class="scales-hanger left">
+            <svg class="scales-strings" viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true"><path d="M50 2 L8 54 M50 2 L92 54" fill="none" stroke="#33200F" stroke-width="5" stroke-linecap="round"/></svg>
+            <div class="scales-bowl left"><span class="pan-label">Вес: <b id="scalesLeftDisplay">5</b></span></div>
+          </div>
+          <div class="scales-hanger right">
+            <svg class="scales-strings" viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true"><path d="M50 2 L8 54 M50 2 L92 54" fill="none" stroke="#33200F" stroke-width="5" stroke-linecap="round"/></svg>
+            <div class="scales-bowl right" id="scalesRightPan"><span class="pan-label">Сумма: <b id="scalesPanSum">0</b></span></div>
+          </div>
         </div>
       </div>
       <div class="scales-pool" id="scalesPool"></div>
