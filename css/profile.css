@@ -1,0 +1,74 @@
+/* css/profile.css — экран «Профиль ребёнка»: обложка + аватар-эволюция + 3 линзы. */
+
+/* ---------- обложка ---------- */
+#screen-profile{padding-bottom:90px}
+.profCover{position:relative;z-index:1;margin:14px auto 0;width:min(760px,94vw);border-radius:22px;background:linear-gradient(135deg,var(--pc,#FF7A1A) 0%,#0C3A33 88%);padding:20px 20px 16px;box-shadow:0 14px 30px rgba(0,0,0,.35);color:var(--text)}
+.profCover .profPrint{position:absolute;top:14px;right:14px;font-weight:900;font-size:12.5px;color:#071E18;background:var(--gold);padding:8px 12px;border-radius:999px;min-height:40px;cursor:pointer}
+.profAvaRow{display:flex;align-items:flex-end;gap:14px}
+.profAva{position:relative;display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:var(--surface);font-size:54px;border:4px solid rgba(255,255,255,.55);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.profLvBadge{position:absolute;right:-6px;bottom:-6px;width:38px;height:38px;border-radius:50%;background:var(--gold);border:3px solid #071E18;display:flex;align-items:center;justify-content:center;font-size:19px}
+.profAvaSide{flex:1;min-width:0}
+.profKids{display:flex;gap:8px;flex-wrap:wrap}
+.profKid{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.profKid.on{border-color:var(--gold);background:rgba(255,197,61,.28)}
+.profLevelName{margin-top:6px;font-weight:900;font-size:13px;opacity:.9}
+.profName{font-family:var(--disp);font-size:26px;margin-top:12px}
+.profName small{font-size:14px;font-weight:700;opacity:.85}
+
+/* ---------- линзы ---------- */
+.profTabs{position:relative;z-index:1;display:flex;gap:8px;justify-content:center;margin:14px auto 0;width:min(760px,94vw)}
+.profTabs [role="tab"]{flex:1;max-width:220px;min-height:46px;border-radius:14px;font-weight:900;font-size:14px;background:var(--panel-bg);border:2px solid var(--panel-line);color:var(--text);cursor:pointer}
+.profTabs [role="tab"][aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#071E18}
+.profBody{position:relative;z-index:1;width:min(760px,94vw);margin:14px auto 0;display:flex;flex-direction:column;gap:14px}
+
+/* ---------- карточки и общие ---------- */
+.profCard,.profStatus,.profGoal,.profLevelBar,.profGrid,.profFeed,.profDiary,.profStats,.profHeat,.profLock{background:var(--panel-bg);border:2px solid var(--panel-line);border-radius:16px;padding:14px;backdrop-filter:blur(6px);color:var(--text)}
+.profH3{font-family:var(--disp);font-size:17px;color:var(--text);margin:6px 4px 0}
+.profHint{font-size:12.5px;color:var(--text-dim);margin:-4px 4px 0}
+.profEmpty{padding:14px;text-align:center;color:var(--text-dim);font-weight:700}
+
+/* ---------- линза ребёнка ---------- */
+.profStatus{display:flex;justify-content:space-around;font-size:15px}
+.profGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.profTile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:14px;background:var(--ac,#0E7DC2);color:#fff;font-weight:900;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.3);min-height:96px;justify-content:center}
+.profTile .ptEmoji{font-size:30px}
+.profTile .ptStars{color:var(--gold);letter-spacing:2px;font-size:15px}
+.profFeed{display:flex;flex-direction:column;gap:8px}
+.profFeedRow{display:flex;gap:10px;align-items:baseline;font-size:14px}
+.profFeedRow small{flex:none;color:var(--text-dim);font-size:11.5px}
+
+/* ---------- линза родителя ---------- */
+.profCard .profHw{width:100%;margin-bottom:10px}
+.profDiary{display:flex;flex-direction:column;gap:10px}
+.profDiaryRow{border:1px solid var(--panel-line);border-radius:12px;padding:10px 12px}
+.pdrDate{font-weight:900;font-size:13.5px}
+.pdrDate small{margin-left:8px;font-weight:700;color:var(--text-dim)}
+.pdrGames{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pdrGames span{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.pdrNote{margin-top:6px;font-size:13px;color:var(--text-dim)}
+
+/* ---------- линза специалиста ---------- */
+.profLock{text-align:center;padding:26px}
+.profLockIcon{font-size:44px}
+.profPin{width:120px;text-align:center;font-size:22px;letter-spacing:8px;margin:10px auto;display:block}
+.profPinErr{color:var(--coral);font-weight:900;font-size:13px;margin-top:8px;min-height:18px}
+.profStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.statTile{text-align:center;padding:12px 6px}
+.statTile b{display:block;font-family:var(--disp);font-size:22px}
+.statTile span{font-size:12px;color:var(--text-dim);font-weight:700}
+.profHeat{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.heatTile{border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent}
+.heatTile b{font-size:13.5px}
+.heatTile span{font-family:var(--disp);font-size:20px}
+.heatTile.good{background:rgba(78,168,24,.25);border-color:var(--leaf-deep)}
+.heatTile.mid{background:rgba(255,197,61,.22);border-color:var(--gold)}
+.heatTile.bad{background:rgba(232,51,47,.26);border-color:var(--coral)}
+.heatTile.none{background:rgba(255,255,255,.07);border-color:var(--panel-line);color:var(--text-dim)}
+.profClips{display:flex;flex-direction:column;gap:8px;background:var(--panel-bg);border:2px solid var(--panel-line);border-radius:16px;padding:12px}
+.clipRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clipRow small{flex:none;color:var(--text-dim)}
+.clipRow audio{flex:1;min-width:200px;height:36px}
+
+@media (prefers-reduced-motion:reduce){
+  .profCover,.profTabs [role="tab"],.profTile{transition:none;animation:none}
+}

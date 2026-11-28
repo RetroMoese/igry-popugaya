@@ -335,7 +335,7 @@ document.addEventListener('visibilitychange', function () {
 /* ==================== Screens ==================== */
 var Screens = {
   cur: null, paused: false, _t: null, _prev: null,
-  titles: { cabinet: 'Кабинет специалиста' },
+  titles: { cabinet: 'Кабинет специалиста', profile: 'Профиль ребёнка' },
   flush: function () {
     if (this._t) { clearTimeout(this._t); this._t = null; }
     if (this._prev) { this._prev.hidden = true; this._prev.classList.remove('leaving'); this._prev = null; }
@@ -364,6 +364,7 @@ var Screens = {
       $('#screen-' + id).hidden = false;
       window.scrollTo(0, 0);
       if (id === 'cabinet' && typeof Cabinet !== 'undefined') Cabinet.renderAll();
+      if (id === 'profile' && typeof UI.profile !== 'undefined') UI.profile.render();
       if (id === 'hub') { UI.refreshHeader(); UI.renderGrid(); }
       var g = GameRegistry[id]; if (g && g.resize) g.resize();
       self._prev = null; self._t = null;

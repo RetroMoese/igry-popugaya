@@ -9,23 +9,8 @@ $('#sessChip').addEventListener('click', function () { AudioFX.click(); Cabinet.
 $('#kidFab').addEventListener('click', function () { AudioFX.click(); Cabinet.profileForm(null); });
 $('#childChip').addEventListener('click', function () {
   AudioFX.click();
-  var st = S();
-  if (!st.profiles.length) { UI.onboard.open(); return; }
-  UI.drawer.open('Кто играет?', '<p class="lead">Быстрое переключение профиля.</p>' +
-    '<div id="quickList">' + st.profiles.map(function (p) {
-      var age = Core.ageFromBirth(p.birthDate, 5, Adapters.now());
-      return '<button class="kidPickRow' + (p.id === st.currentPid ? ' on' : '') + '" data-q="' + p.id + '"><span class="av">' + p.avatar + '</span> ' + esc(p.name) +
-        '<small>' + age + ' ' + plural(age, ['год', 'года', 'лет']) + ' • ⭐ ' + Core.bankTotal(p) + '</small></button>';
-    }).join('') + '</div>' +
-    '<div class="dActions"><button class="btnP" id="qManage">🗂 Управление</button><button class="btnG" id="qAdd">＋ Добавить</button></div>',
-    function () {
-      $('#quickList').addEventListener('click', function (e) {
-        var b = e.target.closest('[data-q]'); if (!b) return;
-        var p = childById(b.dataset.q); UI.drawer.close(); Cabinet.switchChild(p);
-      });
-      $('#qManage').addEventListener('click', function () { UI.drawer.close(); Cabinet.open(); setTimeout(function () { $('#cab-kids').scrollIntoView({ behavior: 'smooth' }); }, 240); });
-      $('#qAdd').addEventListener('click', function () { UI.drawer.close(); Cabinet.profileForm(null); });
-    });
+  if (!S().profiles.length) { UI.onboard.open(); return; }
+  UI.profile.open(); /* экран «Профиль ребёнка»: внутри — смена профиля и линзы */
 });
 $('#schedPrev').addEventListener('click', function () { Cabinet.weekOffset--; Cabinet.renderSchedule(); AudioFX.click(); });
 $('#schedNext').addEventListener('click', function () { Cabinet.weekOffset++; Cabinet.renderSchedule(); AudioFX.click(); });

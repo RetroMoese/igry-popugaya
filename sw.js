@@ -2,7 +2,7 @@
    ПРАВИЛО РЕЛИЗА: при любом изменении js/css/html/иконок — поднять VERSION,
    иначе клиенты останутся на старом кэше. Список PRECACHE обязан совпадать
    с фактическими подключениями в index.html (см. tools/split.sh). */
-var VERSION = 'kesha-v1.4.0';
+var VERSION = 'kesha-v1.5.0';
 var CORE = VERSION + '-core';
 var RUNTIME = VERSION + '-runtime';
 
@@ -13,7 +13,7 @@ var PRECACHE = [
   './manifest.json',
   /* css */
   './css/base.css', './css/background.css', './css/hub.css', './css/games.css',
-  './css/cabinet.css', './css/overlays.css', './css/toast.css', './css/responsive.css',
+  './css/cabinet.css', './css/overlays.css', './css/toast.css', './css/profile.css', './css/responsive.css',
   './css/a11y.css', './css/print.css',
   /* js */
   './js/adapters.js', './js/utils.js', './js/core.js', './js/store.js',
@@ -22,7 +22,7 @@ var PRECACHE = [
   './js/games/ship.js', './js/games/balloon.js', './js/games/odd.js',
   './js/games/rhythm.js', './js/games/hard.js', './js/games/syll.js',
   './js/games/math.js', './js/games/registry.js',
-  './js/ui/cabinet.js', './js/ui/streak.js', './js/wiring.js', './js/boot.js',
+  './js/ui/cabinet.js', './js/ui/streak.js', './js/ui/profile.js', './js/wiring.js', './js/boot.js',
   /* иконки */
   './assets/icons/icon.svg', './assets/icons/icon-192.png',
   './assets/icons/icon-512.png', './assets/icons/icon-maskable-512.png'

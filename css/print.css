@@ -17,3 +17,25 @@
   .jGames span,.jDate,.jDate small,.jStars,.jNote,.jKid{color:#000!important;background:#fff!important;border-color:#999!important}
   .empty{color:#000!important;border-color:#999!important;background:#fff!important}
 }
+
+/* ---------- print: профиль ребёнка (режим включается классом body.print-profile) ---------- */
+@media print{
+  body.print-profile{background:#fff!important;color:#000!important;cursor:auto}
+  body.print-profile #bg,body.print-profile #grain,body.print-profile #birdLayer,body.print-profile #hdr,
+  body.print-profile #toasts,body.print-profile #fx,body.print-profile #keshaSays,body.print-profile .featherFx,
+  body.print-profile .scrim,body.print-profile #drawer,body.print-profile #kidFab{display:none!important}
+  body.print-profile main{padding:0!important}
+  body.print-profile .screen{display:none!important}
+  body.print-profile #screen-profile{display:block!important;padding:0!important;max-width:none}
+  body.print-profile .profTabs,body.print-profile .profPrint,body.print-profile .profKids{display:none!important}
+  body.print-profile .profCover{background:#fff!important;color:#000!important;box-shadow:none!important;border-bottom:3px solid #000;border-radius:0}
+  body.print-profile .profName,body.print-profile .profLevelName{color:#000!important}
+  body.print-profile .profAva{background:#fff!important;border-color:#000!important}
+  body.print-profile .profBody{color:#000!important}
+  body.print-profile .profCard,body.print-profile .profStatus,body.print-profile .profGoal,body.print-profile .profLevelBar,
+  body.print-profile .profGrid,body.print-profile .profFeed,body.print-profile .profDiary,body.print-profile .profStats,
+  body.print-profile .profHeat,body.print-profile .profClips{background:#fff!important;border:1px solid #666!important;color:#000!important;break-inside:avoid;box-shadow:none!important;backdrop-filter:none!important}
+  body.print-profile .profTile,body.print-profile .heatTile,body.print-profile .statTile{background:#fff!important;border:1px solid #666!important;color:#000!important;box-shadow:none!important}
+  body.print-profile .pdrGames span{background:#fff!important;border:1px solid #999!important;color:#000!important}
+  body.print-profile .profFeedRow small,body.print-profile .pdrDate small,body.print-profile .profHint{color:#000!important}
+}
