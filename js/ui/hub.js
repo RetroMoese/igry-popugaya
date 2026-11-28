@@ -110,6 +110,7 @@ UI.startSession = function (pid) {
   Store.dispatch({ type: 'session/start', payload: pid });
   UI.refreshHeader();
   if (typeof Cabinet !== 'undefined' && Cabinet.renderAll) Cabinet.renderAll();
+  if (typeof Recorder !== 'undefined') Recorder.start(pid); /* запись попыток для логопеда */
   UI.toast('Занятие началось: ' + childById(pid).name + ' ▶');
   AudioFX.success();
   KeshaVoice.say('session.start', { fallbackText: 'Занятие началось!' });
@@ -130,6 +131,7 @@ UI.finishSession = function () {
     function () {
       $('#sessSave').addEventListener('click', function () {
         Store.dispatch({ type: 'session/finish', payload: $('#sessNote2').value.trim() });
+        if (typeof Recorder !== 'undefined') Recorder.stop(); /* клип попытки уходит в Recorder.clips */
         UI.drawer.close(); UI.refreshHeader();
         if (typeof Cabinet !== 'undefined' && Cabinet.renderAll) Cabinet.renderAll();
         UI.confetti.rain(60);

@@ -692,7 +692,7 @@ var Cabinet = {
       '<div class="setSec"><h3>🎤 Микрофон</h3>' +
       '<div class="setRow"><label for="setSens">Чувствительность по умолчанию</label><input type="range" id="setSens" min="0.5" max="3" step="0.1" value="' + s.mic.defaultSens + '"><span class="val" id="setSensVal">' + s.mic.defaultSens.toFixed(1) + '</span></div>' +
       '<div class="setRow"><label>Калибровка при первом входе в игру</label><label class="switch"><input type="checkbox" id="setAutoCal"' + (s.mic.autoCalibrate ? ' checked' : '') + '> включена</label></div>' +
-      '<div class="setRow"><label>Только поток воздуха (bandpass 250–1100)</label><label class="switch"><input type="checkbox" id="setAirOnly"' + (s.mic.airOnly ? ' checked' : '') + '> включено</label></div>' +
+      '<div class="setRow"><label>Ветровой гейт (голос отсекается)</label><span class="val">всегда включён · полоса 2–8 кГц</span></div>' +
       '<div class="setRow"><label>Состояние</label><span class="val" id="setMicState">' + (Mic.enabled ? 'включён' : 'выключен') + '</span><button class="btnG small" id="setMicToggle">' + (Mic.enabled ? 'Выключить' : 'Включить') + '</button></div></div>' +
       '<div class="setSec"><h3>🎚 Сложность по умолчанию</h3>' +
       Core.GAME_KEYS.map(function (k) {
@@ -747,7 +747,7 @@ var Cabinet = {
       $('#setSensVal').textContent = (+e.target.value).toFixed(1); save();
     });
     $('#setAutoCal').addEventListener('change', function (e) { Store.dispatch({ type: 'settings/patch', payload: { mic: { autoCalibrate: e.target.checked } } }); save(); });
-    $('#setAirOnly').addEventListener('change', function (e) { Store.dispatch({ type: 'settings/patch', payload: { mic: { airOnly: e.target.checked } } }); save(); });
+    /* ветровой гейт теперь постоянный (js/mic.js) — переключателя нет */
     $('#setMicToggle').addEventListener('click', function () { Mic.toggle(); });
     $$('.setDiff').forEach(function (sel2) {
       sel2.addEventListener('change', function (e) {
