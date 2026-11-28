@@ -693,6 +693,7 @@ var Cabinet = {
       '<div class="setRow"><label for="setCursor">Размер курсора</label><select class="inp" id="setCursor"><option value="normal">Обычный 36px</option><option value="large">Крупный 48px</option></select></div>' +
       '<div class="setRow"><label for="setMotion">Анимации</label><select class="inp" id="setMotion"><option value="full">Полные</option><option value="reduced">Уменьшенные</option></select></div>' +
       '<div class="setRow"><label>Звук</label><label class="switch"><input type="checkbox" id="setSound"' + (s.sound ? ' checked' : '') + '> включён</label></div>' +
+      '<div class="setRow"><label>🎵 Фоновая музыка</label><label class="switch"><input type="checkbox" id="setMusic"' + (s.music ? ' checked' : '') + '> включена</label></div>' +
       '<div class="setRow"><label for="setVol">Громкость</label><input type="range" id="setVol" min="0" max="1" step="0.05" value="' + s.volume + '"><span class="val" id="setVolVal">' + Math.round(s.volume * 100) + '%</span></div></div>' +
       '<div class="setSec"><h3>🦜 Голос Кеши</h3>' +
       '<div class="setRow"><label>Озвучка</label><label class="switch"><input type="checkbox" id="setVoice"' + (s.voice.enabled ? ' checked' : '') + '> включена</label></div>' +
@@ -741,6 +742,7 @@ var Cabinet = {
     $('#setCursor').addEventListener('change', function (e) { Store.dispatch({ type: 'settings/patch', payload: { cursorSize: e.target.value } }); save(); });
     $('#setMotion').addEventListener('change', function (e) { Store.dispatch({ type: 'settings/patch', payload: { motion: e.target.value } }); save(); });
     $('#setSound').addEventListener('change', function (e) { Store.dispatch({ type: 'settings/patch', payload: { sound: e.target.checked } }); save(); });
+    $('#setMusic').addEventListener('change', function (e) { if (typeof Music !== 'undefined') Music.setOn(e.target.checked); });
     $('#setVol').addEventListener('input', function (e) {
       Store.dispatch({ type: 'settings/patch', payload: { volume: +e.target.value } });
       $('#setVolVal').textContent = Math.round(+e.target.value * 100) + '%'; save();
@@ -869,6 +871,7 @@ function applySettings() {
   document.documentElement.dataset.cursorSize = s.cursorSize;
   document.documentElement.dataset.motion = s.motion;
   AudioFX.muted = !s.sound; AudioFX.volume = s.volume; AudioFX.apply();
+  if (typeof Music !== 'undefined') Music.apply(); /* фоновая тема по настройке */
   Mic.sens = s.mic.defaultSens;
   $$('.sensInput').forEach(function (i) { i.value = s.mic.defaultSens; });
   $$('.diffSelect').forEach(function (sel) { sel.value = s.difficulty[sel.dataset.game]; });

@@ -2,7 +2,7 @@
    ПРАВИЛО РЕЛИЗА: при любом изменении js/css/html/иконок — поднять VERSION,
    иначе клиенты останутся на старом кэше. Список PRECACHE обязан совпадать
    с фактическими подключениями в index.html (см. tools/split.sh). */
-var VERSION = 'kesha-v1.9.0';
+var VERSION = 'kesha-v1.9.1';
 var CORE = VERSION + '-core';
 var RUNTIME = VERSION + '-runtime';
 
@@ -17,7 +17,7 @@ var PRECACHE = [
   './css/a11y.css', './css/print.css',
   /* js */
   './js/adapters.js', './js/utils.js', './js/core.js', './js/store.js',
-  './js/audio-fx.js', './js/kesha-voice.js', './js/recorder.js', './js/mic.js', './js/achievements.js',
+  './js/audio-fx.js', './js/kesha-voice.js', './js/music.js', './js/recorder.js', './js/mic.js', './js/achievements.js',
   './js/ui/toast.js', './js/ui/mascot.js', './js/ui/hub.js', './js/ui/screens.js',
   './js/games/ship.js', './js/games/balloon.js', './js/games/odd.js',
   './js/games/rhythm.js', './js/games/hard.js', './js/games/syll.js',

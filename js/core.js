@@ -285,7 +285,7 @@ Core.levelOf = function (totalStars) {
 };
 Core.defaultSettings = function () {
   return {
-    theme: 'jungle', cursorSize: 'normal', motion: 'full', sound: true, volume: .9,
+    theme: 'jungle', cursorSize: 'normal', motion: 'full', sound: true, volume: .9, music: true,
     voice: { enabled: true, engine: 'neural', voiceId: '', rate: .85 },
     mic: { defaultSens: 1.6, airOnly: true, autoCalibrate: true },
     difficulty: { ship: 'norm', odd: 'norm', balloon: 'norm', rhythm: 'norm', hard: 'norm', syll: 'norm', math: 'norm' },
