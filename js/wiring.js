@@ -219,6 +219,14 @@ if (!reducedMotion()) {
     $('#bg').appendChild(leaf);
   }
 }
+/* системная настройка reduce меняется на лету — синхронизируем атрибут темы,
+   чтобы CSS- и JS-гейты (включая уже созданные листья) слушали одно и то же */
+if (mqReduce.addEventListener) {
+  mqReduce.addEventListener('change', function (e) {
+    document.documentElement.setAttribute('data-motion', e.matches || S().settings.motion === 'reduced' ? 'reduced' : 'full');
+    if (e.matches) $$('.leafP').forEach(function (l) { l.remove(); });
+  });
+}
 var scrollTick = false;
 window.addEventListener('scroll', function () {
   if (scrollTick) return;
