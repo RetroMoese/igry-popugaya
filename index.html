@@ -10,6 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Попугай">
 <title>Игры Попугая — логопедический комплекс</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
@@ -894,5 +897,13 @@
 <div id="toasts" aria-live="polite"></div>
 <canvas id="fx"></canvas>
 
+<script>
+/* Регистрация Service Worker (PWA + офлайн). Работает только по https или localhost. */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('SW не зарегистрирован', e); });
+  });
+}
+</script>
 </body>
 </html>

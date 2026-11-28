@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Генерация PWA-иконок</title>
+<style>body{font-family:sans-serif;background:#111;color:#eee;padding:20px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Генерация PNG-иконок из assets/icons/icon.svg</h1>
+<p id="status">Готовим…</p>
+<pre id="log"></pre>
+<canvas id="cv" width="512" height="512" hidden></canvas>
+<script>
+/* Растеризует icon.svg в 192/512 и maskable-512 (попугай 72% в safe-zone)
+   и отправляет PNG на POST /__save (tools/serve.ps1 пишет файлы в assets/icons/). */
+var log = function (m) { document.getElementById('log').textContent += m + '\n'; };
+
+function draw(size, scale) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image();
+    img.onload = function () {
+      var cv = document.getElementById('cv');
+      cv.width = size; cv.height = size;
+      var ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+      /* full-bleed фон — как в icon.svg, но квадрат целиком */
+      ctx.fillStyle = '#0C3A33';
+      ctx.fillRect(0, 0, size, size);
+      var s = size * scale;
+      ctx.drawImage(img, (size - s) / 2, (size - s) / 2, s, s);
+      resolve(cv.toDataURL('image/png'));
+    };
+    img.onerror = function () { reject(new Error('svg load fail')); };
+    img.src = '/assets/icons/icon.svg?r=' + Math.random();
+  });
+}
+
+function save(name, dataUrl) {
+  return fetch('/__save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: name, dataUrl: dataUrl })
+  }).then(function (r) { return r.text().then(function (t) { log(t); }); });
+}
+
+(async function () {
+  try {
+    var i192 = await draw(192, 1.0);   await save('icon-192.png', i192);
+    var i512 = await draw(512, 1.0);   await save('icon-512.png', i512);
+    var mask = await draw(512, 0.72);  await save('icon-maskable-512.png', mask);
+    document.getElementById('status').textContent = 'Готово: icon-192.png, icon-512.png, icon-maskable-512.png сохранены.';
+  } catch (e) {
+    document.getElementById('status').textContent = 'Ошибка: ' + e.message;
+  }
+})();
+</script>
+</body>
+</html>

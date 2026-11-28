@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Фирменный попугай Кеша из шапки index.html (#logoBtn) на тёмном круге темы jungle -->
+  <circle cx="24" cy="24" r="24" fill="#0C3A33"/>
+  <g stroke="#33200F" stroke-width="2">
+    <path d="M20 6q-2-5 2-6q1 4 2 6z" fill="#FFC53D"/>
+    <path d="M25 6q1-6 5-5q-1 4-2 6z" fill="#FF7A1A"/>
+    <circle cx="24" cy="22" r="15" fill="#E8332F"/>
+    <ellipse cx="24" cy="27" rx="10" ry="8" fill="#FFF6E3"/>
+    <path d="M20 24q-6 2-5 9q1 5 6 6q-2-6 1-11z" fill="#E8D9B8"/>
+    <path d="M22 25q8 0 8 7q0 6-7 8q3-7-1-15z" fill="#E8D9B8"/>
+    <path d="M23 38q3 3 6 1q-2 3-6 2z" fill="#33200F"/>
+  </g>
+  <g id="miniPupils">
+    <circle cx="18" cy="20" r="3.4" fill="#FFFFFF"/>
+    <circle cx="18.6" cy="20.4" r="1.8" fill="#33200F"/>
+    <circle cx="30" cy="20" r="3.4" fill="#FFFFFF"/>
+    <circle cx="30.6" cy="20.4" r="1.8" fill="#33200F"/>
+  </g>
+</svg>
