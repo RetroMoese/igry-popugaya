@@ -1,0 +1,25 @@
+/* css/toast.css — уведомления. База перенесена из styles.css (секция «Kesha bubble, toasts, fx»),
+   расширена под модуль Toast (js/ui/toast.css): типы, эмодзи-слот, акценты. */
+#toasts{position:fixed;top:calc(var(--hdrT) + 12px);left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,520px)}
+.toast{display:flex;align-items:center;gap:10px;background:var(--hdr-bg);border:2px solid var(--gold);border-left:6px solid var(--tc,var(--gold));color:var(--text);font-weight:800;font-size:14px;padding:10px 16px;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.45);animation:toastIn .3s var(--ease) both;text-align:left;pointer-events:auto;cursor:pointer}
+.toast.act{pointer-events:auto}
+.toast button{font-weight:900;font-size:13px;color:#071E18;background:var(--gold);padding:8px 14px;border-radius:999px;white-space:nowrap;min-height:40px;cursor:pointer}
+.toast.out{animation:toastOut .3s var(--ease) forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(-16px) scale(.85)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-12px) scale(.9)}}
+
+/* типы уведомлений */
+.t-reward{--tc:#FFC53D}
+.t-stars{--tc:#FFC53D}
+.t-streak{--tc:#FF7A1A}
+.t-info{--tc:#37C4F0}
+.t-warn{--tc:#FF4D5E}
+.tEmoji{font-size:22px;line-height:1;flex:none}
+.tBody{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tBody b{font-family:var(--disp);font-size:14.5px}
+.tBody span{font-size:13px;font-weight:700;opacity:.85;overflow:hidden;text-overflow:ellipsis}
+
+@media (prefers-reduced-motion:reduce){
+  .toast{animation:none}
+  .toast.out{animation:none;opacity:0}
+}

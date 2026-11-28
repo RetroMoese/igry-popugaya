@@ -99,12 +99,6 @@
 #keshaSays .ksHead{width:48px;height:48px;flex:none}
 #keshaSays .ksText{font-family:var(--disp);font-size:15px;line-height:1.3;flex:1}
 #keshaSays .ksBtn{font-weight:900;font-size:12.5px;color:#071E18;background:var(--gold);padding:8px 12px;border-radius:999px;min-height:40px}
-#toasts{position:fixed;top:calc(var(--hdrT) + 12px);left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,520px)}
-.toast{display:flex;align-items:center;gap:12px;background:var(--hdr-bg);border:2px solid var(--gold);color:var(--text);font-weight:800;font-size:14px;padding:10px 18px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.45);animation:toastIn .3s var(--ease) both;text-align:center}
-.toast.act{pointer-events:auto}
-.toast button{font-weight:900;font-size:13px;color:#071E18;background:var(--gold);padding:8px 14px;border-radius:999px;white-space:nowrap;min-height:40px}
-.toast.out{animation:toastOut .3s var(--ease) forwards}
-@keyframes toastIn{from{opacity:0;transform:translateY(-16px) scale(.85)}}
-@keyframes toastOut{to{opacity:0;transform:translateY(-12px) scale(.9)}}
+/* базовые стили .toast перенесены в css/toast.css (модуль Toast) */
 #fx{position:fixed;inset:0;z-index:100;pointer-events:none}
 

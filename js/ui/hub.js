@@ -137,6 +137,7 @@ UI.finishSession = function () {
         KeshaVoice.say('session.end', { fallbackText: 'Занятие завершено. Молодец!' });
         Achievements.check({});
         UI.toast('Занятие сохранено в журнал ✅');
+        if (stars > 0) Toast.stars(stars, 'Звёзды за занятие');
       });
       $('#sessBack').addEventListener('click', function () { UI.drawer.close(); });
     });

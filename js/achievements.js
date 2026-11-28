@@ -44,7 +44,7 @@ var Achievements = {
   announce: function (list) {
     list.forEach(function (a, i) {
       setTimeout(function () {
-        UI.toast('Новое достижение: ' + a.emoji + ' ' + a.name + '!');
+        Toast.reward(a.name, a.emoji);
         AudioFX.sticker();
         UI.confetti.burst(innerWidth / 2, innerHeight * .3, 26);
         KeshaVoice.say('praise.sticker', { fallbackText: 'Новая награда! ' + a.name });
