@@ -61,8 +61,9 @@ UI.refreshHeader = function () {
 
 UI.renderShelf = function () {
   var p = currentChild(), row = $('#shelfRow');
+  if (!row) return; /* полка переехала в профиль ребёнка (линзы 🧒/👩) */
   row.innerHTML = '';
-  if (!p) { $('#shelfCount').textContent = '0 из ' + Achievements.catalog.length; return; }
+  if (!p) { var sc = $('#shelfCount'); if (sc) sc.textContent = '0 из ' + Achievements.catalog.length; return; }
   Achievements.catalog.forEach(function (a) {
     var on = p.achievements.indexOf(a.id) >= 0, fav = p.favoriteReward === a.id;
     var d = document.createElement('div');
@@ -71,7 +72,8 @@ UI.renderShelf = function () {
     d.innerHTML = '<div class="disc">' + a.emoji + '</div>' + (on ? '' : '<span class="lock">🔒</span>') + '<small>' + esc(a.name) + '</small>';
     row.appendChild(d);
   });
-  $('#shelfCount').textContent = p.achievements.length + ' из ' + Achievements.catalog.length + ' • ' + p.name;
+  var sc2 = $('#shelfCount');
+  if (sc2) sc2.textContent = p.achievements.length + ' из ' + Achievements.catalog.length + ' • ' + p.name;
 };
 
 /* Карта «Островов навыков»: зоны-острова; клик — переход на экран зоны с карточками игр.
@@ -80,6 +82,7 @@ UI.renderMap = function () {
   var host = $('#mapNodes');
   if (!host) return;
   host.innerHTML = '';
+  UI.renderSpecNote();
   Object.keys(Core.ZONES).forEach(function (zid, zi) {
     var z = Core.ZONES[zid];
     var games = GameRegistry.list().filter(function (g) { return g.id && Core.GAMES[g.id] && Core.GAMES[g.id].zone === zid; });
@@ -142,11 +145,25 @@ UI.openZone = function (zid) {
   cover.style.setProperty('--zc', z.color);
   $('#zoneCoverTitle').innerHTML = z.emoji + ' Остров «' + esc(z.name) + '»';
   Screens.titles.zone = z.emoji + ' Остров «' + z.name + '»';
+  /* биом острова: уникальный фон + стеклянные карточки (css/zones.css) */
+  $('#screen-zone').className = 'screen theme-' + zid;
   Screens.go('zone');
 };
 
 /* старое имя оставлено: renderGrid вызывается из boot/screens/cabinet */
 UI.renderGrid = UI.renderMap;
+
+/* «Заметка от специалиста» на главной: из профиля «Обо мне» (kesha_specialist) */
+UI.renderSpecNote = function () {
+  var box = $('#specNote');
+  if (!box) return;
+  var spec = {};
+  try { spec = JSON.parse(Adapters.storage.get('kesha_specialist') || '{}') || {}; } catch (e) {}
+  var s = S().settings.specialist;
+  $('#specNoteAva').textContent = spec.photo || s.avatar || '👩‍⚕️';
+  $('#specNoteName').textContent = spec.name || s.name || 'Специалист';
+  $('#specNoteText').textContent = spec.quote || 'Привет! Я твой логопед. Занимайся понемногу каждый день — и речь зазвучит красиво!';
+};
 
 /* ==================== UI: session helpers ==================== */
 UI.sessionElapsed = function () {

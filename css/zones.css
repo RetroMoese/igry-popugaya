@@ -1,0 +1,135 @@
+/* css/zones.css — биомы островов «Островов навыков» и стеклянные карточки.
+   Тема включается классом .theme-<зона> на #screen-zone (UI.openZone в hub.js).
+   Все фоны — CSS-градиенты и мелкие inline-SVG (никаких тяжёлых картинок). */
+
+#screen-zone{min-height:100vh;padding-bottom:70px;transition:background .5s var(--ease)}
+#screen-zone .zoneCover{backdrop-filter:blur(6px);background:linear-gradient(135deg,var(--zc,#E84393) 0%,rgba(10,44,36,.92) 90%);border:3px solid rgba(255,255,255,.35)}
+#screen-zone .grid{margin-top:18px}
+
+/* стеклянные карточки: текст не сливается с биомом (обложка остаётся цветной зоны) */
+#screen-zone.theme-breath .gcard,
+#screen-zone.theme-sounds .gcard,
+#screen-zone.theme-rhythm .gcard,
+#screen-zone.theme-logic .gcard,
+#screen-zone.theme-creativity .gcard{
+  background:rgba(255,253,246,.86);
+  backdrop-filter:blur(10px) saturate(1.15);
+  -webkit-backdrop-filter:blur(10px) saturate(1.15);
+  border:2.5px solid rgba(255,255,255,.65);
+  box-shadow:0 14px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.8);
+}
+/* обложка всегда в цвете зоны — поверх любого биома */
+#screen-zone .zoneCover{
+  background:linear-gradient(135deg,var(--zc,#E84393) 0%,rgba(10,44,36,.92) 90%);
+  border:3px solid rgba(255,255,255,.4);
+}
+#screen-zone .gcard .gart{opacity:.94}
+#screen-zone .gcard:hover{transform:translateY(-4px) scale(1.01)}
+
+/* ---------- 🌊 ДЫХАНИЕ: море, волны, облака ---------- */
+.theme-breath{
+  background:
+    radial-gradient(circle at 12% 16%,rgba(255,255,255,.85) 0 46px,transparent 60px),
+    radial-gradient(circle at 30% 9%,rgba(255,255,255,.7) 0 34px,transparent 48px),
+    radial-gradient(circle at 74% 12%,rgba(255,255,255,.8) 0 52px,transparent 66px),
+    radial-gradient(circle at 92% 22%,rgba(255,255,255,.65) 0 38px,transparent 52px),
+    linear-gradient(180deg,#BFE7FF 0%,#7FCBf2 44%,#2E9BD6 78%,#0E7DC2 100%);
+}
+.theme-breath::before{ /* волны у горизонта и внизу */
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.5' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M0 30q30 -18 60 0t60 0t60 0t60 0'/%3E%3Cpath d='M-30 86q30 -18 60 0t60 0t60 0t60 0'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:260px 130px;background-repeat:repeat-x;
+  background-position:0 30%,0 92%;opacity:.8;
+}
+.theme-breath::after{ /* солнце */
+  content:"";position:absolute;top:6%;right:7%;width:110px;height:110px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#FFF3B0 0%,#FFE066 55%,rgba(255,224,102,.25) 72%,transparent 78%);
+}
+
+/* ---------- 🌿 ЗВУКИ: лесная чаща, изумруд ---------- */
+.theme-sounds{
+  background:
+    radial-gradient(circle at 82% 20%,rgba(255,255,255,.22) 0 60px,transparent 78px),
+    radial-gradient(circle at 14% 30%,rgba(255,255,255,.16) 0 46px,transparent 64px),
+    linear-gradient(180deg,#8FD08A 0%,#2E8B57 46%,#14603C 82%,#0A2C24 100%);
+}
+.theme-sounds::before{ /* шелест листьев */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23071E18' fill-opacity='.55'%3E%3Cpath d='M30 40q18 -20 40 -8q-16 22 -40 8Z'/%3E%3Cpath d='M120 100q20 -14 38 2q-18 18 -38 -2Z'/%3E%3Cpath d='M60 140q16 -18 36 -6q-14 20 -36 6Z'/%3E%3Cpath d='M150 30q16 -12 28 4q-14 14 -28 -4Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:220px 220px;
+}
+
+/* ---------- 🥁 РИТМ: музыкальная долина, ноты ---------- */
+.theme-rhythm{
+  background:
+    radial-gradient(circle at 50% 108%,rgba(255,122,26,.55) 0 220px,transparent 240px),
+    linear-gradient(180deg,#FFE59A 0%,#FFC53D 40%,#FF9A3D 78%,#E85D04 100%);
+}
+.theme-rhythm::before{ /* разбросанные ноты */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='160' viewBox='0 0 200 160'%3E%3Cg fill='%23071E18' fill-opacity='.5' font-family='serif' font-size='34'%3E%3Ctext x='18' y='60'%3E%E2%99%AA%3C/text%3E%3Ctext x='110' y='40'%3E%E2%99%AB%3C/text%3E%3Ctext x='60' y='130'%3E%E2%99%AA%3C/text%3E%3Ctext x='150' y='120'%3E%E2%99%AB%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-size:240px 190px;
+}
+.theme-rhythm::after{ /* холмы долины */
+  content:"";position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;
+  background:radial-gradient(circle at 20% 130%,#B35C04 0 120px,transparent 130px),radial-gradient(circle at 62% 140%,#E85D04 0 150px,transparent 160px),radial-gradient(circle at 96% 132%,#B35C04 0 120px,transparent 130px);
+  opacity:.85;
+}
+
+/* ---------- 🧠 ЛОГИКА: космос, неоновые горы ---------- */
+.theme-logic{
+  background:
+    radial-gradient(circle at 20% 22%,rgba(255,255,255,.9) 0 2px,transparent 3px),
+    radial-gradient(circle at 68% 12%,rgba(255,255,255,.8) 0 2px,transparent 3px),
+    radial-gradient(circle at 84% 34%,rgba(255,255,255,.7) 0 2px,transparent 3px),
+    radial-gradient(circle at 36% 40%,rgba(255,255,255,.7) 0 2px,transparent 3px),
+    radial-gradient(circle at 55% 26%,rgba(255,255,255,.6) 0 1.5px,transparent 3px),
+    radial-gradient(circle at 8% 52%,rgba(255,255,255,.6) 0 1.5px,transparent 3px),
+    radial-gradient(circle at 92% 58%,rgba(255,255,255,.6) 0 1.5px,transparent 3px),
+    radial-gradient(circle at 78% 8%,rgba(168,85,247,.5) 0 46px,transparent 58px),
+    linear-gradient(180deg,#241457 0%,#3B1F7A 44%,#6B2FA0 82%,#8E44AD 100%);
+}
+.theme-logic::before{ /* неоновые горы с сеткой-горизонтом */
+  content:"";position:absolute;left:0;right:0;bottom:0;height:190px;pointer-events:none;
+  background:
+    linear-gradient(transparent 0 62%,rgba(0,255,208,.35) 62% 64%,transparent 64%),
+    conic-gradient(from 200deg at 30% 100%,#241457 0 70deg,transparent 70deg) bottom/50% 130px no-repeat,
+    conic-gradient(from -20deg at 74% 100%,#2E1A6E 0 70deg,transparent 70deg) bottom right/46% 150px no-repeat,
+    conic-gradient(from 240deg at 55% 100%,#4A2A8A 0 60deg,transparent 60deg) bottom center/40% 100px no-repeat;
+  filter:drop-shadow(0 0 12px rgba(140,80,255,.55));
+}
+.theme-logic::after{ /* планета */
+  content:"";position:absolute;top:9%;left:12%;width:74px;height:74px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 32% 30%,#C9A0F0,#8E44AD 62%,#5B1E8E);
+  box-shadow:0 0 26px rgba(168,85,247,.6),inset -8px -6px 0 rgba(0,0,0,.25);
+}
+
+/* ---------- 🎨 ТВОРЧЕСТВО: холст с красками, радуга ---------- */
+.theme-creativity{
+  background:
+    radial-gradient(circle at 10% 18%,rgba(232,67,147,.4) 0 54px,transparent 70px),
+    radial-gradient(circle at 26% 74%,rgba(76,168,24,.38) 0 60px,transparent 78px),
+    radial-gradient(circle at 88% 30%,rgba(14,125,194,.4) 0 56px,transparent 74px),
+    radial-gradient(circle at 76% 80%,rgba(255,197,61,.45) 0 62px,transparent 80px),
+    radial-gradient(circle at 50% 52%,rgba(142,68,173,.28) 0 46px,transparent 62px),
+    linear-gradient(180deg,#FFF8EC 0%,#FFEDF4 50%,#EFE6FF 100%);
+}
+.theme-creativity::before{ /* радуга */
+  content:"";position:absolute;top:-70px;right:-60px;width:300px;height:300px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 180deg,#FF4D5E 0 40deg,#FF9A3D 40deg 80deg,#FFC53D 80deg 120deg,#4CA818 120deg 160deg,#0E7DC2 160deg 200deg,transparent 200deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 92px,#000 94px 118px,#000 118px);
+  mask:radial-gradient(circle,transparent 0 92px,#000 94px 118px);
+  opacity:.85;
+}
+.theme-creativity::after{ /* мазки кисти */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='160' viewBox='0 0 220 160'%3E%3Cg stroke-width='10' stroke-linecap='round' fill='none'%3E%3Cpath d='M20 30q40 14 80 6' stroke='%23FF4D5E' stroke-opacity='.45'/%3E%3Cpath d='M120 110q40 -18 78 -4' stroke='%230E7DC2' stroke-opacity='.4'/%3E%3Cpath d='M40 130q30 12 60 4' stroke='%234CA818' stroke-opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:260px 190px;
+}
+
+/* биом не должен вылезать за скруглённые углы карточек в шапке экрана */
+#screen-zone{position:relative;overflow:hidden}
+#screen-zone::before,#screen-zone::after{z-index:0}
+#screen-zone > *{position:relative;z-index:1}
+
+@media (prefers-reduced-motion:reduce){#screen-zone{transition:none}}

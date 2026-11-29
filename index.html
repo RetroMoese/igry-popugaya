@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/overlays.css">
 <link rel="stylesheet" href="css/toast.css">
 <link rel="stylesheet" href="css/profile.css">
+<link rel="stylesheet" href="css/zones.css">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/a11y.css">
 <link rel="stylesheet" href="css/print.css">
@@ -113,7 +114,6 @@
   <span id="hdrTitle" hidden></span>
   <nav class="hnav" id="hubNav" aria-label="Разделы главной">
     <a href="#games" class="active" data-spy="games">Игры</a>
-    <a href="#shelf" data-spy="shelf">Награды</a>
     <a href="#about" data-spy="about">О комплексе</a>
   </nav>
   <div id="hdrSpacer"></div>
@@ -226,6 +226,15 @@
     <div class="dgBar"><i id="dgFill"></i></div>
   </div>
 
+  <!-- Заметка от специалиста (заполняется во вкладке «Обо мне») -->
+  <section class="specNote" id="specNote" aria-label="Заметка от специалиста">
+    <div class="snAva" id="specNoteAva">👩‍⚕️</div>
+    <div class="snBody">
+      <div class="snHead"><b id="specNoteName">Специалист</b><span>пишет для родителей и детей</span></div>
+      <p class="snText" id="specNoteText"></p>
+    </div>
+  </section>
+
   <h2 class="sectTitle" id="games">
     <svg viewBox="0 0 48 48" aria-hidden="true">
       <g fill="#FFC53D">
@@ -293,14 +302,6 @@
     </svg>
     <span class="map-kesha" aria-hidden="true">🦜</span>
     <div class="map-nodes" id="mapNodes"></div>
-  </div>
-
-  <h2 class="sectTitle" id="shelf">🏆 Полка наград <small id="shelfCount">0 из 16</small></h2>
-  <div class="shelfBox">
-    <div class="shelfInner">
-      <div class="shelfRow" id="shelfRow"></div>
-      <p class="shelfNote">Награды получает выбранный ребёнок. 👑 — любимая награда. Наведи курсор, чтобы увидеть условие.</p>
-    </div>
   </div>
 
   <div id="about">

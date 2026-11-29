@@ -136,7 +136,23 @@ UI.profile = {
         var d = new Date(f.date);
         return '<div class="profFeedRow"><small>' + d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</small><span>' + esc(f.text) + '</span></div>';
       }).join('') : '<div class="profEmpty">Пока пусто — сыграйте первую игру!</div>') + '</div>' +
+      this.childRewards(p) +
       this.drawingGallery(p);
+  },
+
+  /* 🏆 Мои награды: ТОЛЬКО полученные — незаработанные ребёнок не видит */
+  childRewards: function (p) {
+    var log = p.achievementLog || [];
+    var items = (p.achievements || []).map(function (id) {
+      var a = Achievements.byId(id);
+      if (!a) return '';
+      var l = log.filter(function (x) { return x.id === id; })[0];
+      var when = l ? new Date(l.date).toLocaleDateString('ru-RU') : '';
+      return '<div class="sticker on"><div class="disc">' + a.emoji + '</div><small>' + esc(a.name) + '</small>' +
+        (when ? '<em class="rwDate">' + when + '</em>' : '') + '</div>';
+    }).join('');
+    return '<h3 class="profH3">🏆 Мои награды <small class="profHint">' + (p.achievements || []).length + ' из ' + Achievements.catalog.length + '</small></h3>' +
+      '<div class="rewardGrid">' + (items || '<div class="profEmpty">Награды появятся здесь, когда ты заработаешь их в играх! 🌟</div>') + '</div>';
   },
 
   /* 🎨 Мои рисунки: галерея из PaintStore (kesha_drawings_<pid>) */
@@ -219,7 +235,78 @@ UI.profile = {
       '<input type="email" class="inp" id="parentEmail" placeholder="Email родителя (например, mama@mail.ru)" style="width:100%;margin-bottom:10px;">' +
       '<button class="btnP sky" id="sendHwBtn">Отправить на почту</button></div>' +
       '<h3 class="profH3">📔 Дневник занятий</h3>' +
-      '<div class="profDiary">' + (rows || '<div class="profEmpty">Занятий пока не было.</div>') + '</div>';
+      '<div class="profDiary">' + (rows || '<div class="profEmpty">Занятий пока не было.</div>') + '</div>' +
+      this.allRewards(p) +
+      this.dynamics(p);
+  },
+
+  /* 👩 Все 16 наград: полученные — золотые, остальные — под замком */
+  allRewards: function (p) {
+    var items = Achievements.catalog.map(function (a) {
+      var on = p.achievements.indexOf(a.id) >= 0;
+      return '<div class="sticker' + (on ? ' on' : '') + '" title="' + esc(a.name + ' — ' + a.description) + '">' +
+        '<div class="disc">' + a.emoji + '</div>' + (on ? '' : '<span class="lock">🔒</span>') +
+        '<small>' + esc(a.name) + '</small></div>';
+    }).join('');
+    return '<h3 class="profH3">🏆 Все награды <small class="profHint">получено ' + (p.achievements || []).length + ' из ' + Achievements.catalog.length + ' — на что стремиться</small></h3>' +
+      '<div class="rewardGrid">' + items + '</div>';
+  },
+
+  /* 👩📈 Динамика: звёзды за 14 дней (child.daily.days) + календарь активности месяца */
+  dynamics: function (p) {
+    var d = (p.daily && p.daily.days) || {};
+    var goal = (typeof Streak !== 'undefined' ? Streak.GOAL : 5);
+    var days = [];
+    var now = new Date();
+    for (var i = 13; i >= 0; i--) {
+      var dt = new Date(now.getTime() - i * 86400000);
+      var key = isoDay(dt);
+      days.push({ key: key, label: dt.getDate() + '.' + (dt.getMonth() + 1), stars: d[key] || 0 });
+    }
+    var maxV = Math.max(goal, Math.max.apply(null, days.map(function (x) { return x.stars; })));
+    var W = 560, H = 170, pad = 26, bw = 26;
+    var step = (W - pad * 2) / days.length;
+    var y = function (v) { return H - 30 - (v / maxV) * (H - 55); };
+    var bars = days.map(function (x, i) {
+      var bx = pad + i * step + (step - bw) / 2;
+      var by = y(x.stars), bh = (H - 30) - by;
+      return (x.stars ? '<rect x="' + Math.round(bx) + '" y="' + Math.round(by) + '" width="' + bw + '" height="' + Math.max(3, Math.round(bh)) + '" rx="5" fill="' + (x.stars >= goal ? '#FFC53D' : '#0E7DC2') + '"/>' +
+        '<text x="' + Math.round(bx + bw / 2) + '" y="' + Math.round(by - 6) + '" font-size="11" font-weight="900" text-anchor="middle" fill="#33200F">' + x.stars + '</text>' : '') +
+        '<text x="' + Math.round(bx + bw / 2) + '" y="' + (H - 12) + '" font-size="10" font-weight="800" text-anchor="middle" fill="#6B4E33">' + x.label + '</text>';
+    }).join('');
+    var goalLine = '<line x1="' + pad + '" y1="' + Math.round(y(goal)) + '" x2="' + (W - pad) + '" y2="' + Math.round(y(goal)) + '" stroke="#E85D04" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>' +
+      '<text x="' + (W - pad) + '" y="' + Math.round(y(goal) - 5) + '" font-size="10" font-weight="900" text-anchor="end" fill="#E85D04">цель ' + goal + '⭐</text>';
+    var chartSvg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Звёзды за последние 14 дней" style="width:100%;height:auto">' +
+      '<rect x="' + pad + '" y="' + (H - 30) + '" width="' + (W - pad * 2) + '" height="2" fill="#C9B896"/>' + goalLine + bars + '</svg>';
+
+    /* календарь текущего месяца */
+    var first = new Date(now.getFullYear(), now.getMonth(), 1);
+    var shift = (first.getDay() + 6) % 7; /* Пн — первый день */
+    var dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    var cells = '';
+    for (var bl = 0; bl < shift; bl++) cells += '<i></i>';
+    for (var dd = 1; dd <= dim; dd++) {
+      var k = isoDay(new Date(now.getFullYear(), now.getMonth(), dd));
+      var stars = d[k] || 0;
+      cells += '<i class="calDay' + (stars >= goal ? ' goal' : stars > 0 ? ' played' : '') + (k === isoDay(now) ? ' today' : '') + '">' + dd + (stars ? '<b>' + stars + '</b>' : '') + '</i>';
+    }
+    var cal = '<div class="calGrid">' + ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(function (w) { return '<i class="calW">' + w + '</i>'; }).join('') + cells + '</div>';
+
+    var sessions = this.diary(p.id);
+    var mins = sessions.reduce(function (a, s) { return a + (s.minutes || 0); }, 0);
+    var kpi = '<div class="profStats">' +
+      '<div class="statTile"><b>' + sessions.length + '</b><span>занятий</span></div>' +
+      '<div class="statTile"><b>' + mins + '</b><span>минут всего</span></div>' +
+      '<div class="statTile"><b>⭐ ' + sessions.reduce(function (a, s) { return a + Core.sessionStars(s); }, 0) + '</b><span>звёзд за занятия</span></div>' +
+      '<div class="statTile"><b>🔥 ' + ((p.daily && p.daily.current) || 0) + '</b><span>серия дней</span></div>' +
+    '</div>';
+
+    return '<h3 class="profH3">📈 Динамика за 14 дней</h3>' +
+      '<div class="profCard">' + chartSvg + '</div>' +
+      kpi +
+      '<h3 class="profH3">🗓 Календарь активности — ' + now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }) + '</h3>' +
+      '<div class="profCard">' + cal +
+      '<p class="profHint" style="margin-top:8px">🟡 — дневная цель закрыта, 🟢 — играли, цифра — заработанные звёзды</p></div>';
   },
   wireParent: function (p) {
     var btn = $('#profHwSave');
