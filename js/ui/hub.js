@@ -151,13 +151,13 @@ UI.openZone = function (zid) {
   Screens.go('zone');
 };
 
-/* частицы биома: 10–15 штук (меньше на touch), чистый CSS-анимации */
-UI.spawnZoneParticles = function (zid) {
-  var layer = document.querySelector('#screen-zone .bg-animation-layer');
+/* частицы биома: 10–15 штук на острове, 6–7 в игре (меньше на touch) */
+UI.spawnZoneParticles = function (zid, host, few) {
+  var layer = host || document.querySelector('#screen-zone .bg-animation-layer');
   if (!layer) return;
-  layer.innerHTML = '';
+  if (!few) layer.innerHTML = '';
   var coarse = matchMedia('(pointer: coarse)').matches;
-  var N = coarse ? 8 : 13;
+  var N = few ? (coarse ? 4 : 7) : (coarse ? 8 : 13);
   var rnd = function (a, b) { return a + Adapters.random() * (b - a); };
   var span = function (cls, text) {
     var s = document.createElement('span');

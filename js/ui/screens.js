@@ -340,7 +340,22 @@ var Screens = {
   syncGameTheme: function (id) {
     var b = document.body;
     ['breath', 'sounds', 'rhythm', 'logic', 'creativity'].forEach(function (z) { b.classList.remove('theme-' + z); });
-    if (id && Core.GAMES[id] && Core.GAMES[id].zone) b.classList.add('theme-' + Core.GAMES[id].zone);
+    var old = document.getElementById('gameParticles');
+    if (old) old.remove();
+    if (id && Core.GAMES[id] && Core.GAMES[id].zone) {
+      var z = Core.GAMES[id].zone;
+      b.classList.add('theme-' + z);
+      /* немного частиц и в игре (css/zones.css) */
+      var bgLayer = document.getElementById('bg');
+      if (bgLayer && typeof UI.spawnZoneParticles !== 'undefined') {
+        var pl = document.createElement('div');
+        pl.className = 'bg-animation-layer game-particles';
+        pl.id = 'gameParticles';
+        pl.setAttribute('aria-hidden', 'true');
+        bgLayer.appendChild(pl);
+        UI.spawnZoneParticles(z, pl, true);
+      }
+    }
   },
   flush: function () {
     if (this._t) { clearTimeout(this._t); this._t = null; }

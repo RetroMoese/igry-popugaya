@@ -167,13 +167,62 @@
   .pLeaf,.pNote,.pBubble,.pStar{animation:none;opacity:.22;transform:none}
 }
 
+
 /* ============================================================
-   ТЕМА ОСТРОВА ВНУТРИ ИГР: затемнённый полупрозрачный оттенок
-   биома поверх фоновой сцены (body.theme-* ставит Screens.go).
+   БИОМ ВНУТРИ ИГР: слой #bg перекрашивается под остров
+   (body.theme-* ставит Screens.go → syncGameTheme).
+   Джунглевые декорации прячутся — они спорят с биомом.
    ============================================================ */
-body[class*='theme-'] #bg::after{content:"";position:absolute;inset:0;transition:background .5s var(--ease)}
-body.theme-breath #bg::after{background:linear-gradient(180deg,rgba(191,231,255,.5),rgba(14,125,194,.6))}
-body.theme-sounds #bg::after{background:linear-gradient(180deg,rgba(143,208,138,.45),rgba(10,44,36,.62))}
-body.theme-rhythm #bg::after{background:linear-gradient(180deg,rgba(255,201,90,.4),rgba(232,93,4,.55))}
-body.theme-logic #bg::after{background:linear-gradient(180deg,rgba(36,20,87,.62),rgba(142,68,173,.5))}
-body.theme-creativity #bg::after{background:linear-gradient(180deg,rgba(255,232,244,.5),rgba(168,50,121,.45))}
+body[class*='theme-'] #sun,
+body[class*='theme-'] .blob,
+body[class*='theme-'] .leafLayer,
+body[class*='theme-'] #birdLayer{display:none}
+body.theme-breath #bg{background:linear-gradient(180deg,#BFE7FF 0%,#7FCBF2 44%,#2E9BD6 78%,#0E7DC2 100%)}
+body.theme-sounds #bg{background:linear-gradient(180deg,#8FD08A 0%,#2E8B57 46%,#14603C 82%,#0A2C24 100%)}
+body.theme-rhythm #bg{background:linear-gradient(180deg,#FFE59A 0%,#FFC53D 40%,#FF9A3D 78%,#E85D04 100%)}
+body.theme-logic #bg{background:linear-gradient(180deg,#241457 0%,#3B1F7A 44%,#6B2FA0 82%,#8E44AD 100%)}
+body.theme-creativity #bg{background:linear-gradient(180deg,#FFF8EC 0%,#FFEDF4 50%,#EFE6FF 100%)}
+/* паттерн биома */
+body.theme-breath #bg::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.5' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M0 30q30 -18 60 0t60 0t60 0t60 0'/%3E%3Cpath d='M-30 86q30 -18 60 0t60 0t60 0t60 0'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:260px 130px;background-repeat:repeat-x;background-position:0 26%,0 94%;
+}
+body.theme-sounds #bg::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23071E18' fill-opacity='.55'%3E%3Cpath d='M30 40q18 -20 40 -8q-16 22 -40 8Z'/%3E%3Cpath d='M120 100q20 -14 38 2q-18 18 -38 -2Z'/%3E%3Cpath d='M60 140q16 -18 36 -6q-14 20 -36 6Z'/%3E%3Cpath d='M150 30q16 -12 28 4q-14 14 -28 -4Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:220px 220px;
+}
+body.theme-rhythm #bg::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='160' viewBox='0 0 200 160'%3E%3Cg fill='%23071E18' fill-opacity='.5' font-family='serif' font-size='34'%3E%3Ctext x='18' y='60'%3E%E2%99%AA%3C/text%3E%3Ctext x='110' y='40'%3E%E2%99%AB%3C/text%3E%3Ctext x='60' y='130'%3E%E2%99%AA%3C/text%3E%3Ctext x='150' y='120'%3E%E2%99%AB%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-size:240px 190px;
+}
+body.theme-creativity #bg::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='160' viewBox='0 0 220 160'%3E%3Cg stroke-width='10' stroke-linecap='round' fill='none'%3E%3Cpath d='M20 30q40 14 80 6' stroke='%23FF4D5E' stroke-opacity='.45'/%3E%3Cpath d='M120 110q40 -18 78 -4' stroke='%230E7DC2' stroke-opacity='.4'/%3E%3Cpath d='M40 130q30 12 60 4' stroke='%234CA818' stroke-opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:260px 190px;
+}
+/* ключевой объект биома */
+body.theme-breath #bg::after{
+  content:"";position:absolute;top:5%;right:6%;width:100px;height:100px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#FFF3B0 0%,#FFE066 55%,rgba(255,224,102,.25) 72%,transparent 78%);
+}
+body.theme-logic #bg::after{
+  content:"";position:absolute;top:8%;left:10%;width:66px;height:66px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 32% 30%,#C9A0F0,#8E44AD 62%,#5B1E8E);
+  box-shadow:0 0 22px rgba(168,85,247,.55),inset -7px -5px 0 rgba(0,0,0,.25);
+}
+body.theme-rhythm #bg::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:110px;pointer-events:none;
+  background:radial-gradient(circle at 18% 135%,#B35C04 0 110px,transparent 120px),radial-gradient(circle at 60% 145%,#E85D04 0 140px,transparent 150px),radial-gradient(circle at 96% 138%,#B35C04 0 110px,transparent 120px);
+  opacity:.85;
+}
+/* мягкая тёмная подложка под контентом игры — читаемость на светлых биомах */
+body[class*='theme-'] .centerCol{position:relative}
+body[class*='theme-'] .centerCol::before{
+  content:"";position:absolute;inset:-22px -16px;z-index:-1;pointer-events:none;border-radius:26px;
+  background:radial-gradient(ellipse at 50% 28%,rgba(7,26,20,.4) 0%,rgba(7,26,20,.16) 55%,transparent 78%);
+}
+/* немного частиц и в играх — тише, чем на острове */
+.game-particles{opacity:.6}
