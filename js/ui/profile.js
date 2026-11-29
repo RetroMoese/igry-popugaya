@@ -133,8 +133,8 @@ UI.profile = {
       out += '<h3 class="profH3 zoneHead" style="--zc:' + z.color + '">' + z.emoji + ' ' + esc(z.name) + '</h3>';
       out += '<div class="advRow">' + games.map(function (g) {
         var best = p.best[g.id] || 0;
-        return '<button class="advCard' + (best === 3 ? ' perfect' : '') + '" data-play="' + g.id + '" style="--ac:' + g.color + '" aria-label="Играть: ' + esc(g.name) + '">' +
-          '<span class="acStars best" data-best="' + g.id + '" aria-label="Рекорд: ' + best + ' из 3 звёзд">' +
+        return '<button class="advCard' + (best === 3 ? ' perfect' : '') + '" data-play="' + g.id + '" style="--ac:' + g.color + '" aria-label="Играть: ' + esc(g.name) + ', рекорд ' + best + ' из 3 звёзд">' +
+          '<span class="acStars best" data-best="' + g.id + '" aria-label="Рекорд: ' + best + ' из 3">' +
             [0, 1, 2].map(function (i) { return '<span class="' + (i < best ? 'lit' : '') + '">' + (i < best ? '★' : '☆') + '</span>'; }).join('') +
           '</span>' +
           '<span class="acArt" aria-hidden="true">' + g.emoji + '</span>' +
@@ -152,7 +152,7 @@ UI.profile = {
         return '<div class="tlCard ' + (i % 2 ? 'r' : 'l') + '">' +
           '<span class="tlIcon" aria-hidden="true">' + f.icon + '</span>' +
           '<span class="tlText">' + esc(f.text) + '</span>' +
-          '<small>' + f.date + '</small></div>';
+          '<small>' + self.formatDate(f.date) + '</small></div>';
       }).join('') : '<div class="profEmpty">Здесь появятся твои приключения! 🗺</div>') + '</div>';
 
     /* --- 4. Медали на деревянной полке --- */
@@ -161,6 +161,16 @@ UI.profile = {
     /* --- 5. Галерея рисунков на стене --- */
     out += this.drawingGallery(p);
     return out;
+  },
+
+  /* «Сегодня, ЧЧ:ММ» / «Вчера, ЧЧ:ММ» / «ДД Месяца, ЧЧ:ММ» */
+  formatDate: function (iso) {
+    var d = new Date(iso), now = new Date();
+    var hm = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    var day = isoDay(d), today = isoDay(now);
+    if (day === today) return 'Сегодня, ' + hm;
+    if (day === isoDay(new Date(now.getTime() - 86400000))) return 'Вчера, ' + hm;
+    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long' }) + ', ' + hm;
   },
 
   /* последние 7 дней: звёзды из daily.days + занятий (история) */
@@ -205,7 +215,8 @@ UI.profile = {
       if (!a) return '';
       var l = log.filter(function (x) { return x.id === id; })[0];
       var when = l ? new Date(l.date).toLocaleDateString('ru-RU') : '';
-      return '<div class="medal on"><span class="mdRibbon" aria-hidden="true"></span>' +
+      var today = l && isoDay(new Date(l.date)) === isoDay(new Date());
+      return '<div class="medal on' + (today ? ' today' : '') + '"><span class="mdRibbon" aria-hidden="true"></span>' +
         '<div class="mdDisc" aria-hidden="true">' + a.emoji + '</div>' +
         '<small>' + esc(a.name) + '</small>' + (when ? '<em>' + when + '</em>' : '') + '</div>';
     }).join('');

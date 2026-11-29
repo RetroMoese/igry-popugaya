@@ -313,3 +313,48 @@
 .profGallery .drawingCard:hover{transform:rotate(0) scale(1.06);z-index:1;box-shadow:0 14px 30px rgba(0,0,0,.45)}
 .profGallery .drawingCard img{border-radius:2px}
 .profGallery .drawingCard span{color:var(--ink);font-family:var(--disp);font-size:10.5px}
+
+/* ============================================================
+   ПОЛИРОВКА «КНИГИ ПРИКЛЮЧЕНИЙ» (фиксы верстки)
+   ============================================================ */
+
+/* 1. Звёзды: аккуратный бейдж ВНУТРИ карточки (перекрытий нет) */
+.advCard .acStars{
+  position:absolute;top:8px;right:8px;z-index:2;
+  display:flex;gap:1px;font-size:14px;line-height:1;
+  color:rgba(255,255,255,.9);
+  background:rgba(7,26,20,.55);border-radius:999px;
+  padding:3px 7px;box-shadow:0 2px 6px rgba(0,0,0,.35);
+}
+.advCard .acStars .lit{color:var(--gold)}
+.advCard.perfect .acStars{background:var(--gold);color:#071E18}
+.advCard.perfect .acStars .lit{color:#071E18}
+.advCard .acArt{margin-top:6px} /* иконка не заходит под бейдж */
+
+/* 3. Polaroid: подпись целиком + небрежные наклоны «разбросанных фото» */
+.profGallery .drawingCard{padding:10px 10px 16px}
+.profGallery .drawingCard span{
+  font-size:11px;line-height:1.2;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;
+}
+.profGallery .drawingCard:nth-child(3n+1){transform:rotate(2deg)}
+.profGallery .drawingCard:nth-child(3n+2){transform:rotate(-1.5deg)}
+.profGallery .drawingCard:nth-child(3n){transform:rotate(-3deg)}
+.profGallery .drawingCard:hover{transform:rotate(0) scale(1.05)}
+
+/* 4. Заголовки зон — полупрозрачная лента-плашка */
+.zoneHead{
+  background:rgba(0,0,0,.2);
+  border-radius:12px;
+  padding:6px 14px;margin:14px 4px 4px;
+  backdrop-filter:blur(2px);
+  text-shadow:0 1px 3px rgba(0,0,0,.45);
+}
+
+/* 4. Медали: дата не наезжает на полку; пульс медали за сегодня */
+.medalBoard .medalRow{padding-bottom:20px}
+.medal em{margin-top:4px}
+.medal.today .mdDisc{animation:medalShimmer 2.6s linear infinite,todayPulse 1.6s var(--ease) infinite}
+.medal.today small::after{content:" • новенькая!";color:var(--gold);font-size:9px}
+@keyframes todayPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.medal.today .mdDisc{animation:medalShimmer 2.6s linear infinite}}
