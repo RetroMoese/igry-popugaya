@@ -54,6 +54,7 @@
 <script defer src="js/games/maze.js"></script>
 <script defer src="js/games/logic.js"></script>
 <script defer src="js/games/paint.js"></script>
+<script defer src="js/games/wordbuilder.js"></script>
 <script defer src="js/games/registry.js"></script>
 <script defer src="js/ui/cabinet.js"></script>
 <script defer src="js/ui/streak.js"></script>
@@ -208,7 +209,7 @@
       <h1><span class="w1">Дыши.</span> <span class="w2">Думай.</span> <span class="w3">Говори!</span></h1>
       <p>Одиннадцать мини-игр для занятий с логопедом: воздушная струя, твёрдые и мягкие звуки, слоги, ритмы, счёт, логика и творчество. Кеша объясняет каждую игру голосом, хвалит после каждого раунда, а кабинет специалиста ведёт расписание, цели и прогресс.</p>
       <div class="heroChips">
-        <span>🎮 11 мини-игр</span>
+        <span>🎮 12 мини-игр</span>
         <span>🦜 нейро-озвучка Кеши</span>
         <span>🏆 16 достижений</span>
         <span>🗓 кабинет специалиста</span>
@@ -720,6 +721,29 @@
     <button class="tool introBtn" data-game="paint" title="Кеша объяснит" aria-label="Инструкция Кеши">🦜</button>
     <button class="tool pauseBtn" title="Пауза" aria-label="Пауза">⏸</button>
   </div></div>
+</section>
+<!-- WORDBUILDER: собери слово -->
+<section class="screen" id="screen-wordbuilder" hidden>
+  <div class="centerCol">
+    <div class="roundBar"><div class="hudChip">Собери слово 🔤</div></div>
+    <div class="wb-container">
+      <div class="wb-images" id="wbImages"></div>
+      <div class="wb-slots" id="wbSlots"></div>
+      <div class="wb-pool" id="wbPool"></div>
+    </div>
+    <div class="wb-answer-overlay" id="wbAnswer" hidden>
+      <div class="wb-answer-card">
+        <div class="wb-answer-emoji" id="wbAnswerEmoji">👓</div>
+        <div class="wb-answer-word" id="wbAnswerWord">ОЧКИ</div>
+        <button class="btnP green" id="wbNext">Дальше →</button>
+      </div>
+    </div>
+    <div class="oddTools">
+      <button class="tool introBtn" data-game="wordbuilder" title="Кеша объяснит" aria-label="Инструкция Кеши">🦜</button>
+      <button class="tool pauseBtn" title="Пауза" aria-label="Пауза">⏸</button>
+      <button class="tool" id="wbRestart" title="Заново" aria-label="Заново">↻</button>
+    </div>
+  </div>
 </section>
 
 <section class="screen" id="screen-cabinet" hidden>
