@@ -252,9 +252,14 @@ UI.profile = {
       '<div class="rewardGrid">' + items + '</div>';
   },
 
-  /* 👩📈 Динамика: звёзды за 14 дней (child.daily.days) + календарь активности месяца */
+  /* 👩📈 Динамика: звёзды за 14 дней. Источники: занятия (история) + child.daily.days (текущая серия) */
   dynamics: function (p) {
-    var d = (p.daily && p.daily.days) || {};
+    var d = Object.assign({}, (p.daily && p.daily.days) || {});
+    /* занятия старше модуля серии живут только в sessions — агрегируем по дням, как в кабинете */
+    this.diary(p.id).forEach(function (s) {
+      var k = isoDay(new Date(s.date));
+      d[k] = Math.max(d[k] || 0, Core.sessionStars(s));
+    });
     var goal = (typeof Streak !== 'undefined' ? Streak.GOAL : 5);
     var days = [];
     var now = new Date();
