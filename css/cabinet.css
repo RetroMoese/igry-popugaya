@@ -177,3 +177,25 @@ select.inp{cursor:var(--curWing)}
 .infoSec p b{color:var(--ink)}
 #printHead{display:none}
 
+
+/* ---------- расписание: переключатель Сетка/Список ---------- */
+.schedViewBtn.on{background:var(--gold);color:#071E18;border-color:var(--gold);box-shadow:0 2px 0 #B8860B}
+/* ---------- динамика: живая заглушка с Кешей ---------- */
+.kesaEmpty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 20px;text-align:center}
+.kesaEmpty .kesaEmptyAva{font-size:64px;line-height:1;animation:kesaWait 2.4s var(--ease) infinite}
+@keyframes kesaWait{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+.kesaEmpty b{font-family:var(--disp);font-size:17px;color:var(--tiger-deep)}
+.kesaEmpty p{font-size:13px;font-weight:800;color:var(--text-dim);margin:0 0 6px}
+/* ---------- тепловая карта: шкала по числу игр ---------- */
+.legend div i{width:14px;height:14px;border-radius:4px;display:inline-block;margin-right:6px;vertical-align:-2px}
+@media (prefers-reduced-motion:reduce){.kesaEmpty .kesaEmptyAva{animation:none}}
+
+/* ---------- ачивка: shimmer ×3 по свежей медали ---------- */
+.achCard .em{position:relative;overflow:hidden}
+.achCard.fresh .em::after{
+  content:"";position:absolute;inset:-6px;transform:translateX(-130%);
+  background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.95) 50%,transparent 80%);
+  animation:achShimmer 0.9s ease-in-out 3 both; /* 3 пробега — и блик исчезает */
+}
+@keyframes achShimmer{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@media (prefers-reduced-motion:reduce){.achCard.fresh .em::after{animation:none;opacity:0}}

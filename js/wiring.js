@@ -14,6 +14,8 @@ $('#childChip').addEventListener('click', function () {
   UI.profile.open(); /* экран «Профиль ребёнка»: внутри — смена профиля и линзы */
 });
 $('#schedPrev').addEventListener('click', function () { Cabinet.weekOffset--; Cabinet.renderSchedule(); AudioFX.click(); });
+$('#schedViewGrid').addEventListener('click', function () { AudioFX.click(); Cabinet.setSchedView('grid'); });
+$('#schedViewList').addEventListener('click', function () { AudioFX.click(); Cabinet.setSchedView('list'); });
 $('#schedNext').addEventListener('click', function () { Cabinet.weekOffset++; Cabinet.renderSchedule(); AudioFX.click(); });
 $('#schedToday').addEventListener('click', function () { Cabinet.weekOffset = 0; Cabinet.renderSchedule(); AudioFX.click(); $('#cab-schedule').scrollIntoView({ behavior: 'smooth' }); });
 $('#jSearch').addEventListener('input', function (e) { Cabinet.filters.q = e.target.value; Cabinet.renderJournal(); });

@@ -50,7 +50,7 @@ UI.profile = {
             '<span class="profAva">' + p.avatar + '<span class="profLvBadge">' + lv.lv.emoji + '</span></span>' +
           '</div>' +
           '<div class="profAvaSide">' +
-            '<div class="profKids">' + S().profiles.map(function (k) {
+            '<div class="profKids' + (this.lens === 'child' ? ' hide-for-kid' : '') + '">' + S().profiles.map(function (k) {
               return '<button class="profKid' + (k.id === p.id ? ' on' : '') + '" data-pk="' + k.id + '" title="' + esc(k.name) + '">' + k.avatar + '</button>';
             }).join('') + '</div>' +
             '<div class="profLevelName">' + lv.lv.name + ' · ⭐ ' + lv.stars + '</div>' +
@@ -216,7 +216,12 @@ UI.profile = {
       var l = log.filter(function (x) { return x.id === id; })[0];
       var when = l ? new Date(l.date).toLocaleDateString('ru-RU') : '';
       var today = l && isoDay(new Date(l.date)) === isoDay(new Date());
-      return '<div class="medal on' + (today ? ' today' : '') + '"><span class="mdRibbon" aria-hidden="true"></span>' +
+      /* детерминированный наклон ±5° по хешу id: полка выглядит живой,
+         но медали не прыгают при каждой перерисовке */
+      var h = 0, i;
+      for (i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997;
+      var tilt = (h % 1000 / 1000 * 10 - 5).toFixed(1);
+      return '<div class="medal on' + (today ? ' today' : '') + '" style="transform:rotate(' + tilt + 'deg)"><span class="mdRibbon" aria-hidden="true"></span>' +
         '<div class="mdDisc" aria-hidden="true">' + a.emoji + '</div>' +
         '<small>' + esc(a.name) + '</small>' + (when ? '<em>' + when + '</em>' : '') + '</div>';
     }).join('');
@@ -294,7 +299,9 @@ UI.profile = {
       var d = new Date(s.date);
       return '<div class="profDiaryRow">' +
         '<div class="pdrDate">' + d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long' }) + '<small>' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' · ' + s.minutes + ' мин</small></div>' +
-        '<div class="pdrGames">' + (s.entries.map(function (e) { return '<span>' + Core.GAMES[e.game].emoji + ' ' + Core.GAMES[e.game].name + ' ' + '★'.repeat(e.stars) + '</span>'; }).join('') || '<span>без игр</span>') + '</div>' +
+        '<div class="pdrGames">' + (s.entries.map(function (e) {
+          return '<span>' + (e.stars > 2 ? '<span class="parrotTag" title="Кеша в восторге!">🦜</span>' : '') + Core.GAMES[e.game].emoji + ' ' + Core.GAMES[e.game].name + ' ' + '★'.repeat(e.stars) + '</span>';
+        }).join('') || '<span>без игр</span>') + '</div>' +
         (s.note ? '<div class="pdrNote">' + esc(s.note) + '</div>' : '') +
       '</div>';
     }).join('');

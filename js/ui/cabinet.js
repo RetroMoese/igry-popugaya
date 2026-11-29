@@ -112,11 +112,29 @@ var Cabinet = {
     var wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd + offset * 7);
     return d;
   },
+  schedView: null, /* 'grid' | 'list'; определяется автоматически при первом рендере */
+  schedViewIs: function () {
+    if (!this.schedView) this.schedView = matchMedia('(max-width: 900px)').matches ? 'list' : 'grid';
+    return this.schedView;
+  },
+  setSchedView: function (v) { this.schedView = v; this.renderSchedule(); },
   renderSchedule: function () {
     var ws = this.weekStart(this.weekOffset), days = [], i, self = this;
     for (i = 0; i < 7; i++) { var d = new Date(ws); d.setDate(ws.getDate() + i); days.push(d); }
     $('#schedLabel').textContent = days[0].toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' }) + ' — ' + days[6].toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' });
-    var today = isoDay(Adapters.now()), grid = $('#schedGrid');
+    var view = this.schedViewIs();
+    var grid = $('#schedGrid'), list = $('#schedList');
+    grid.style.display = view === 'grid' ? '' : 'none';
+    list.style.display = view === 'list' ? '' : 'none';
+    $$('.schedViewBtn').forEach(function (b) {
+      var on = b.dataset.view === view;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    if (view === 'grid') { this.renderScheduleGrid(ws, days); } else { this.renderScheduleList(ws, days); }
+  },
+  renderScheduleGrid: function (ws, days) {
+    var today = isoDay(Adapters.now()), grid = $('#schedGrid'), self = this;
     grid.innerHTML = '<div class="hh"></div>' + days.map(function (d) {
       return '<div class="hh' + (isoDay(d) === today ? ' today' : '') + '">' + d.toLocaleDateString('ru-RU', { weekday: 'short' }) + '<br>' + d.getDate() + '</div>';
     }).join('');
@@ -142,19 +160,31 @@ var Cabinet = {
         });
       }
     }
+  },
+  /* список: только дни с записями — пустые не показываем вовсе */
+  renderScheduleList: function (ws, days) {
+    var today = isoDay(Adapters.now()), self = this;
     var list = $('#schedList'); list.innerHTML = '';
+    var any = false;
     days.forEach(function (d) {
       var iso = isoDay(d), items = S().schedule.filter(function (a) { return a.date === iso; }).sort(function (a, b) { return a.start.localeCompare(b.start); });
+      if (!items.length) return; /* пустой день — пропускаем */
+      any = true;
       var card = document.createElement('div'); card.className = 'schedDay';
       card.innerHTML = '<h4>' + d.toLocaleDateString('ru-RU', { weekday: 'long', day: '2-digit', month: 'long' }) + (iso === today ? ' • сегодня' : '') + '</h4>' +
-        (items.length ? items.map(function (a) {
+        items.map(function (a) {
           var p = childById(a.pid) || { name: '?', avatar: '❔', color: '#0E7DC2' };
           return '<div class="schedItem" style="--kc:' + p.color + '"><b>' + a.start + '</b> ' + p.avatar + ' ' + esc(p.name) + ' • ' + a.duration + ' мин ' + (a.done ? '✅' : '') +
             '<button class="btnG small" data-ap="' + a.id + '" style="margin-left:auto">Открыть</button></div>';
-        }).join('') : '<div class="sessMeta">Записей нет</div>') +
+        }).join('') +
         '<button class="btnG small" data-add="' + iso + '" style="margin-top:8px">＋ Записать</button>';
       list.appendChild(card);
     });
+    if (!any) {
+      var card = document.createElement('div'); card.className = 'schedDay';
+      card.innerHTML = '<h4>На этой неделе записей нет</h4><button class="btnG small" data-add="' + isoDay(Adapters.now()) + '" style="margin-top:8px">＋ Записать</button>';
+      list.appendChild(card);
+    }
     list.querySelectorAll('[data-ap]').forEach(function (b) {
       b.addEventListener('click', function () { self.appointmentDrawer(S().schedule.filter(function (a) { return a.id === b.dataset.ap; })[0]); });
     });
@@ -490,7 +520,22 @@ var Cabinet = {
     var whoName = this.prog.pid === 'all' ? 'Все дети' : (childById(this.prog.pid) || {}).name;
     $('#chartWho').textContent = whoName + ' • ' + mName + ' • ' + (this.prog.period === 'all' ? 'всё время' : this.prog.period + ' дней');
     var host = $('#chartHost');
-    if (!list.length) { host.innerHTML = '<div class="empty"><b>📈</b>Нет занятий за выбранный период. Проведите занятие — график построится.</div>'; $('#heatHost').innerHTML = ''; return; }
+    if (!list.length) {
+      /* живая заглушка вместо пустого SVG: Кеша зовёт на первое занятие */
+      host.innerHTML =
+        '<div class="empty kesaEmpty"><span class="kesaEmptyAva" aria-hidden="true">🦜</span>' +
+        '<b>Кеша ждет твоего первого занятия!</b>' +
+        '<p>Проведи занятие — и здесь появится график прогресса.</p>' +
+        '<button class="btnP green" id="progStartBtn">▶ Начать занятие</button></div>';
+      $('#heatHost').innerHTML = '';
+      var btn = document.getElementById('progStartBtn');
+      if (btn) btn.addEventListener('click', function () {
+        if (self.prog.pid !== 'all') { UI.startSession(self.prog.pid); return; }
+        if (st.profiles.length === 1) { UI.startSession(st.profiles[0].id); return; }
+        UI.toast('Выберите ребёнка во вкладке «Дети» 👧');
+      });
+      return;
+    }
     var W = 780, H = 290, L = 46, R = 16, T = 22, B = 52, pw = W - L - R, ph = H - T - B;
     var pats = ['<path d="M0 8 L8 0" stroke="rgba(255,255,255,.55)" stroke-width="3"/>', '<circle cx="4" cy="4" r="1.7" fill="rgba(255,255,255,.6)"/>', '<path d="M0 0 L8 8 M8 0 L0 8" stroke="rgba(255,255,255,.45)" stroke-width="1.6"/>', '<path d="M0 4 H8" stroke="rgba(255,255,255,.5)" stroke-width="2.4"/>', '<path d="M4 0 V8" stroke="rgba(255,255,255,.5)" stroke-width="2.4"/>', '<circle cx="2" cy="2" r="1.2" fill="rgba(255,255,255,.7)"/><circle cx="6" cy="6" r="1.2" fill="rgba(255,255,255,.7)"/>', '<path d="M0 2 H8 M0 6 H8" stroke="rgba(255,255,255,.4)" stroke-width="1.4"/>'];
     var series, groups, metric = this.prog.metric;
@@ -564,11 +609,16 @@ var Cabinet = {
       '<table><thead><tr><th>Игра</th>' + cols.map(function (d) { return '<th>' + d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       Core.GAME_KEYS.map(function (k, ri) {
         return '<tr><td>' + Core.GAMES[k].emoji + ' ' + Core.GAMES[k].name + '</td>' + counts[ri].map(function (v) {
-          var a = v / max, bg = v ? 'rgba(12,138,90,' + (.18 + a * .82) + ')' : 'rgba(150,150,150,.14)';
+          /* шкала по числу игр: 0 — серый, 1 — светло-зелёный, 2–3 — зелёный, 4+ — тёмно-зелёный */
+          var bg;
+          if (!v) bg = 'rgba(150,150,150,.1)';
+          else if (v === 1) bg = 'rgba(76,168,24,.35)';
+          else if (v <= 3) bg = 'rgba(76,168,24,.65)';
+          else bg = '#4CA818';
           return '<td><i style="background:' + bg + '" title="' + Core.GAMES[k].name + ': ' + v + ' игр"></i></td>';
         }).join('') + '</tr>';
       }).join('') + '</tbody></table>' +
-      '<div class="legend"><div><i style="background:rgba(150,150,150,.14)"></i>не играли</div><div><i style="background:rgba(12,138,90,.35)"></i>мало</div><div><i style="background:rgba(12,138,90,1)"></i>много</div></div></div>';
+      '<div class="legend"><div><i style="background:rgba(150,150,150,.1)"></i>не играли</div><div><i style="background:rgba(76,168,24,.35)"></i>1 игра</div><div><i style="background:rgba(76,168,24,.65)"></i>2–3 игры</div><div><i style="background:#4CA818"></i>4+ игр</div></div></div>';
   },
 
   /* ---- tab 6: goals ---- */
@@ -645,8 +695,10 @@ var Cabinet = {
     Achievements.catalog.forEach(function (a, i) {
       var on = p.achievements.indexOf(a.id) >= 0;
       var log = p.achievementLog.filter(function (l) { return l.id === a.id; })[0];
+      /* свежая ачивка (получена минуту назад): блик ×3 по иконке */
+      var fresh = on && log && (Adapters.now() - new Date(log.date).getTime() < 10000);
       var b = document.createElement('button');
-      b.className = 'achCard' + (on ? ' on' : ' off'); b.style.animationDelay = (i * .03) + 's';
+      b.className = 'achCard' + (on ? ' on' : ' off') + (fresh ? ' fresh' : ''); b.style.animationDelay = (i * .03) + 's';
       b.innerHTML = '<span class="em">' + a.emoji + '</span><span><h4>' + esc(a.name) + '</h4><p>' + esc(a.description) + '</p>' +
         (on && log ? '<span class="dateTag">' + new Date(log.date).toLocaleDateString('ru-RU') + (log.game ? ' • ' + Core.GAMES[log.game].name : '') + (log.manual ? ' • 🎁 вручено' : '') + '</span>' : '') +
         '</span>' + (on ? '' : '<span class="lockTag">🔒</span>');
