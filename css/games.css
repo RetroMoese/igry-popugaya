@@ -306,3 +306,12 @@ select.sel option{background:var(--surface);color:var(--ink)}
 #paintPreviewCanvas{position:absolute;left:0;top:0;pointer-events:none}
 #paintFillShape{font-size:22px}
 #paintFillShape[aria-pressed="true"]{background:var(--gold);color:#071E18;box-shadow:0 0 0 3px rgba(255,197,61,.4)}
+
+/* ---------- Paint: стикеры-штампы ---------- */
+#paintStickers[hidden]{display:none}
+#paintStickers .stkDot{width:40px;height:40px;border-radius:12px;background:var(--surface2);border:3px solid var(--line);font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s var(--ease),border-color .12s}
+#paintStickers .stkDot:hover{transform:scale(1.1)}
+#paintStickers .stkDot.on{border-color:var(--gold);background:radial-gradient(circle at 34% 28%,#FFF3C4,var(--gold));box-shadow:0 0 0 3px rgba(255,197,61,.35)}
+.stickerPop{position:fixed;z-index:105;pointer-events:none;animation:stickerPop .38s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stickerPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-20deg)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(6deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.stickerPop{animation:none}}

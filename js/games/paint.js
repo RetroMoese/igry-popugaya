@@ -46,9 +46,10 @@ var PaintGame = {
 
   COLORS: ['#E8332F', '#FF7A1A', '#FFC53D', '#4CA818', '#0E7DC2', '#8E44AD', '#E84393', '#33200F'],
   SIZES: [4, 10, 22],
+  STICKERS: ['❤️', '⭐', '🌈', '🦄', '🌸', '☀️', '🎈', '🐞'],
 
   _ctx: null, _pctx: null, _bound: false, _drawing: false, _shapeMode: false,
-  _tool: 'pen', _activeTool: 'pen', _eraser: false, _fillShape: false,
+  _tool: 'pen', _activeTool: 'pen', _eraser: false, _fillShape: false, _sticker: '❤️',
   _color: '#E8332F', _size: 10,
   _sx: 0, _sy: 0, _cx: 0, _cy: 0, _last: null,
 
@@ -70,10 +71,21 @@ var PaintGame = {
       return '<button class="sizeBtn' + (s === self._size ? ' on' : '') + '" data-s="' + s + '" aria-label="Кисть ' + s + '"><i style="width:' + Math.min(26, 4 + s) + 'px;height:' + Math.min(26, 4 + s) + 'px"></i></button>';
     }).join('');
     var TOOLS = [['pen', '🖊️', 'Ручка'], ['pencil', '✏️', 'Карандаш'], ['crayon', '🖍️', 'Мелки'], ['eraser', '🧽', 'Ластик'],
-                 ['line', '➖', 'Линия'], ['rect', '⬜', 'Квадрат'], ['circle', '🔴', 'Круг'], ['fill', '🪣', 'Заливка']];
+                 ['line', '➖', 'Линия'], ['rect', '⬜', 'Квадрат'], ['circle', '🔴', 'Круг'], ['fill', '🪣', 'Заливка'], ['sticker', '⭐', 'Стикеры']];
     tools.innerHTML = TOOLS.map(function (t) {
       return '<button class="tool paintToolBtn' + (t[0] === self._tool ? ' on' : '') + '" data-tool="' + t[0] + '" title="' + t[2] + '" aria-label="' + t[2] + '" aria-pressed="' + (t[0] === self._tool) + '">' + t[1] + '</button>';
     }).join('');
+    var stickers = $('#paintStickers');
+    stickers.innerHTML = this.STICKERS.map(function (s, i) {
+      return '<button class="stkDot' + (s === self._sticker ? ' on' : '') + '" data-st="' + i + '" aria-label="Стикер" aria-pressed="' + (s === self._sticker) + '">' + s + '</button>';
+    }).join('');
+    stickers.hidden = this._tool !== 'sticker';
+    stickers.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-st]'); if (!b) return;
+      self._sticker = self.STICKERS[parseInt(b.dataset.st, 10)];
+      $$('#paintStickers .stkDot').forEach(function (x) { x.classList.toggle('on', x === b); });
+      AudioFX.click();
+    });
 
     colors.addEventListener('click', function (e) {
       var b = e.target.closest('[data-c]'); if (!b) return;
@@ -125,6 +137,7 @@ var PaintGame = {
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
     });
+    $('#paintStickers').hidden = t !== 'sticker'; /* палитра стикеров видна только с ними */
     this._clearPreview();
   },
 
@@ -168,6 +181,7 @@ var PaintGame = {
   _down: function (e) {
     if (!this._ctx) return;
     var p = this._pos(e);
+    if (this._tool === 'sticker') { this._stamp(p.x, p.y); return; }
     if (this._tool === 'fill') {
       this.floodFill(Math.round(p.x), Math.round(p.y), this._color);
       AudioFX.click();
@@ -269,6 +283,26 @@ var PaintGame = {
       if (this._fillShape) ctx.fill(); else ctx.stroke();
     }
     ctx.globalAlpha = 1;
+  },
+
+  /* ---------- Стикеры-штампы: эмодзи на холсте + DOM-всплывашка ---------- */
+  _stamp: function (x, y) {
+    var size = Math.round(28 + this._size * 2.2); /* размер стикера = размеру кисти */
+    var ctx = this._ctx;
+    ctx.font = size + 'px serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(this._sticker, x, y + size * 0.06);
+    ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+    AudioFX.click();
+    var r = $('#paintCanvas').getBoundingClientRect();
+    var pop = document.createElement('span');
+    pop.className = 'stickerPop';
+    pop.textContent = this._sticker;
+    pop.style.left = (r.left + x) + 'px';
+    pop.style.top = (r.top + y) + 'px';
+    pop.style.fontSize = Math.round(size * 0.7) + 'px';
+    document.body.appendChild(pop);
+    setTimeout(function () { pop.remove(); }, 400);
   },
 
   /* ---------- Заливка (flood fill, стековый, с допуском на антиалиасинг) ---------- */
