@@ -239,31 +239,53 @@
     Во что поиграем? <small id="gamesFor">Играем за: —</small>
   </h2>
   <div class="map-wrapper" id="gameMap" role="group" aria-label="Карта островов навыков">
-    <!-- Фон джунглей: холмы, река, пальмы -->
+    <!-- Фон: цветная сцена-рамка джунглей (по референсу) -->
     <svg class="map-bg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
-      <rect width="1000" height="600" fill="#0B332E"/>
-      <ellipse cx="180" cy="210" rx="190" ry="120" fill="#12523C"/>
-      <ellipse cx="700" cy="130" rx="230" ry="110" fill="#0F4636"/>
-      <ellipse cx="520" cy="500" rx="330" ry="140" fill="#12523C"/>
-      <ellipse cx="850" cy="430" rx="180" ry="100" fill="#164A38"/>
-      <!-- река -->
-      <path d="M-20 80 C 180 140, 300 220, 520 260 C 740 300, 880 380, 1020 420" fill="none" stroke="#0E7DC2" stroke-width="30" stroke-linecap="round" opacity=".85"/>
-      <path d="M-20 80 C 180 140, 300 220, 520 260 C 740 300, 880 380, 1020 420" fill="none" stroke="#37C4F0" stroke-width="14" stroke-linecap="round" opacity=".7"/>
-      <!-- песчаные отмели под островами -->
-      <ellipse cx="180" cy="192" rx="95" ry="60" fill="#1E6E46"/>
-      <ellipse cx="420" cy="96" rx="90" ry="55" fill="#1E6E46"/>
-      <ellipse cx="690" cy="156" rx="95" ry="58" fill="#1E6E46"/>
-      <ellipse cx="790" cy="372" rx="95" ry="60" fill="#1E6E46"/>
-      <ellipse cx="280" cy="420" rx="95" ry="60" fill="#1E6E46"/>
-      <!-- пальмы -->
-      <g stroke="#5C3016" stroke-width="7" stroke-linecap="round" fill="none">
-        <path d="M60 520 q6 -40 2 -66"/><path d="M62 454 q-22 -10 -34 -2 M62 454 q4 -24 22 -30 M62 454 q22 -6 30 -18"/>
-        <path d="M945 250 q-6 -36 -2 -58"/><path d="M943 192 q-20 -8 -30 -2 M943 192 q6 -22 20 -26 M943 192 q-26 -4 -34 -16"/>
-        <path d="M565 585 q5 -34 1 -56"/><path d="M566 529 q-18 -8 -28 -2 M566 529 q4 -20 18 -26 M566 529 q-24 -4 -30 -14"/>
+      <defs>
+        <radialGradient id="jungleSky" cx="50%" cy="40%" r="78%">
+          <stop offset="0%" stop-color="#FFF7D6"/>
+          <stop offset="45%" stop-color="#D9EDC2"/>
+          <stop offset="100%" stop-color="#A8D8A0"/>
+        </radialGradient>
+        <linearGradient id="jungleFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#B7D9A6"/>
+          <stop offset="100%" stop-color="#8FC49A"/>
+        </linearGradient>
+      </defs>
+      <rect width="1000" height="600" fill="url(#jungleSky)"/>
+      <!-- дальние туманные деревья -->
+      <path d="M120 360 q40 -60 90 -46 q30 -44 80 -30 q36 -40 86 -22 q42 -34 92 -12 q40 -30 88 -8 q46 -26 94 0 q40 -24 86 -2 q44 -20 96 6 l0 120 -700 0 Z" fill="url(#jungleFar)" opacity=".8"/>
+      <!-- средние деревья -->
+      <path d="M90 400 q50 -70 110 -50 q40 -48 100 -30 q46 -40 104 -16 q50 -32 108 -6 q52 -26 110 2 q50 -24 106 4 q46 -20 100 8 l0 90 -838 0 Z" fill="#3E8F5C"/>
+      <g fill="#5C3016"><rect x="382" y="300" width="14" height="90" rx="6"/><rect x="642" y="316" width="12" height="80" rx="6"/></g>
+      <g fill="#2E7D4F"><ellipse cx="389" cy="286" rx="52" ry="40"/><ellipse cx="648" cy="304" rx="44" ry="34"/><ellipse cx="500" cy="322" rx="60" ry="36"/></g>
+      <!-- ближние кусты -->
+      <path d="M60 470 q60 -50 140 -36 q70 -44 160 -28 q80 -36 180 -14 q90 -30 190 -6 q90 -26 210 8 l0 90 -880 0 Z" fill="#1E6E46"/>
+      <!-- тёмная рамка: стволы и кроны -->
+      <g fill="#0A2C24">
+        <path d="M56 600 C 44 430, 78 260, 58 96 L 150 60 C 128 240, 158 420, 170 600 Z"/>
+        <path d="M944 600 C 956 430, 922 260, 942 96 L 850 60 C 872 240, 842 420, 830 600 Z"/>
+        <ellipse cx="40" cy="60" rx="290" ry="190"/>
+        <ellipse cx="960" cy="50" rx="300" ry="200"/>
+        <ellipse cx="500" cy="-40" rx="360" ry="110"/>
       </g>
-      <g fill="#7ED321"><circle cx="42" cy="452" r="10"/><circle cx="88" cy="440" r="9"/><circle cx="908" cy="188" r="10"/><circle cx="972" cy="176" r="8"/><circle cx="534" cy="525" r="9"/><circle cx="590" cy="515" r="8"/></g>
-      <!-- облака -->
-      <g fill="#FFF6E3" opacity=".16"><ellipse cx="240" cy="52" rx="70" ry="18"/><ellipse cx="540" cy="34" rx="90" ry="20"/><ellipse cx="860" cy="70" rx="64" ry="16"/></g>
+      <!-- лианы сверху -->
+      <g stroke="#0A2C24" stroke-width="7" fill="none" stroke-linecap="round">
+        <path d="M210 30 C 340 120, 560 132, 790 44"/>
+        <path d="M300 22 C 430 88, 610 92, 720 30"/>
+        <path d="M420 104 q8 46 26 60"/>
+        <path d="M620 100 q-6 42 -22 58"/>
+      </g>
+      <g fill="#0A2C24"><ellipse cx="448" cy="168" rx="10" ry="16"/><ellipse cx="596" cy="162" rx="10" ry="16"/></g>
+      <!-- нижняя тёмная листва -->
+      <path d="M0 600 L0 508 q40 -34 84 -6 q30 -26 64 -6 q34 -30 72 -8 q36 -24 74 -2 q40 -28 78 -4 q36 -24 74 -2 q40 -26 78 -2 q38 -26 76 -2 q40 -24 78 0 q36 -22 74 0 q40 -20 80 4 l0 128 Z" fill="#071E18"/>
+      <!-- тропические листья по краям -->
+      <g fill="#071E18">
+        <path d="M20 470 q60 6 96 48 q-64 20 -118 -14 Z"/>
+        <path d="M110 430 q52 18 70 66 q-60 6 -96 -30 Z"/>
+        <path d="M980 460 q-60 10 -92 56 q64 16 112 -22 Z"/>
+        <path d="M890 428 q-50 22 -66 70 q60 2 94 -36 Z"/>
+      </g>
     </svg>
     <!-- пунктирный маршрут между островами -->
     <svg class="map-trail" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
@@ -293,6 +315,15 @@
     </div>
   </div>
   <footer id="appFooter">«Игры Попугая»</footer>
+</section>
+
+<!-- ==================== ZONE: остров с карточками игр ==================== -->
+<section class="screen" id="screen-zone" hidden>
+  <div class="zoneCover" id="zoneCover">
+    <h2 id="zoneCoverTitle"></h2>
+    <p class="zoneCoverSub">Выбери игру — Кеша уже ждёт!</p>
+  </div>
+  <div class="grid" id="zoneGrid"></div>
 </section>
 
 <!-- ==================== SHIP ==================== -->

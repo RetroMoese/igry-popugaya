@@ -187,3 +187,9 @@ footer{position:relative;z-index:1;text-align:center;padding:24px 16px calc(30px
   .map-kesha{animation:none;left:50%;top:14%}
   .map-trail .trailPath{animation:none}
 }
+
+/* ---------- экран острова (карточки игр зоны) ---------- */
+.zoneCover{position:relative;z-index:1;width:min(1000px,100%);margin:14px auto 0;border-radius:26px;padding:22px 26px;background:linear-gradient(135deg,var(--zc,#E84393) 0%,#0A2C24 90%);box-shadow:0 14px 30px rgba(0,0,0,.35);color:#fff}
+.zoneCover h2{font-family:var(--disp);font-size:26px}
+.zoneCover .zoneCoverSub{font-size:13px;font-weight:800;opacity:.85;margin-top:4px}
+#screen-zone .grid{margin-top:16px;padding-bottom:60px}
