@@ -2,7 +2,7 @@
    ПРАВИЛО РЕЛИЗА: при любом изменении js/css/html/иконок — поднять VERSION,
    иначе клиенты останутся на старом кэше. Список PRECACHE обязан совпадать
    с фактическими подключениями в index.html (см. tools/split.sh). */
-var VERSION = 'kesha-v1.9.1';
+var VERSION = 'kesha-v1.9.2';
 var CORE = VERSION + '-core';
 var RUNTIME = VERSION + '-runtime';
 

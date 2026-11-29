@@ -74,34 +74,102 @@ UI.renderShelf = function () {
   $('#shelfCount').textContent = p.achievements.length + ' из ' + Achievements.catalog.length + ' • ' + p.name;
 };
 
-UI.renderGrid = function () {
-  var grid = $('#gameGrid'), p = currentChild();
-  grid.innerHTML = '';
-  GameRegistry.list().forEach(function (g, i) {
-    var card = document.createElement('div');
-    card.className = 'gcard'; card.setAttribute('role', 'button'); card.tabIndex = 0; card.dataset.game = g.id;
-    card.style.setProperty('--ac', g.color);
-    card.style.setProperty('--artbg', g.artBg);
-    card.style.animationDelay = (0.06 * (i + 1)) + 's';
-    var best = p ? (p.best[g.id] || 0) : 0;
-    card.innerHTML = '<span class="playTag">▶ играть</span>' +
-      '<button class="infoBtn" data-info="' + g.id + '" aria-label="Методика: ' + esc(g.name) + '">i</button>' +
-      '<span class="gart">' + g.art() + '</span>' +
-      '<span class="gbody"><h3>' + esc(g.name) + '</h3><p>' + esc(g.desc) + '</p>' +
-      '<span class="gmeta"><span class="skill">' + esc(g.skill) + '</span>' +
-      '<span class="best" data-best="' + g.id + '">' + [0, 1, 2].map(function (k) { return '<span class="' + (k < best ? 'lit' : '') + '">' + (k < best ? '★' : '☆') + '</span>'; }).join('') + '</span></span></span>';
-    var play = function (e) { if (e.target.closest('.infoBtn')) return; AudioFX.click(); Screens.openGame(g.id); };
-    card.addEventListener('click', play);
-    card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(e); } });
-    card.querySelector('.infoBtn').addEventListener('click', function (e) {
+/* Карта «Островов навыков»: зоны-острова с балунами карточек игр.
+   Игры группируются по Core.GAMES[g.id].zone; координаты островов — Core.ZONES. */
+UI.renderMap = function () {
+  var host = $('#mapNodes');
+  if (!host) return;
+  var p = currentChild();
+  host.innerHTML = '';
+  var starRow = function (best) {
+    return [0, 1, 2].map(function (k) { return '<span class="' + (k < best ? 'lit' : '') + '">' + (k < best ? '★' : '☆') + '</span>'; }).join('');
+  };
+  Object.keys(Core.ZONES).forEach(function (zid, zi) {
+    var z = Core.ZONES[zid];
+    var games = GameRegistry.list().filter(function (g) { return g.id && Core.GAMES[g.id] && Core.GAMES[g.id].zone === zid; });
+    if (!games.length) return;
+    var cell = document.createElement('div');
+    cell.className = 'zone-cell';
+    cell.style.setProperty('--zx', z.x + '%');
+    cell.style.setProperty('--zy', z.y + '%');
+    cell.style.setProperty('--zc', z.color);
+    cell.style.animationDelay = (zi * .08) + 's';
+    cell.innerHTML =
+      '<button class="zone-node" data-zone="' + zid + '" aria-expanded="false" aria-haspopup="true" aria-label="Остров «' + esc(z.name) + '»: ' + games.length + ' ' + plural(games.length, ['игра', 'игры', 'игр']) + '">' +
+        '<span class="znEmoji">' + z.emoji + '</span>' +
+      '</button>' +
+      '<span class="znName">' + esc(z.name) + '</span>' +
+      '<div class="zone-balloon" data-balloon="' + zid + '" hidden>' +
+        '<div class="zbTitle">' + z.emoji + ' Остров «' + esc(z.name) + '»</div>' +
+        '<div class="zbCards">' + games.map(function (g) {
+          var best = p ? (p.best[g.id] || 0) : 0;
+          return '<div class="mapGameCard" style="--ac:' + g.color + '" role="button" tabindex="0" data-play="' + g.id + '" aria-label="Играть: ' + esc(g.name) + '">' +
+            '<span class="mgArt">' + g.emoji + '</span>' +
+            '<span class="mgBody"><b>' + esc(g.name) + '</b>' +
+            '<span class="mgStars best" data-best="' + g.id + '">' + starRow(best) + '</span></span>' +
+            '<button class="mgInfo" data-info="' + g.id + '" aria-label="Методика: ' + esc(g.name) + '">i</button>' +
+            '<span class="mgPlay" aria-hidden="true">▶</span>' +
+          '</div>';
+        }).join('') + '</div>' +
+      '</div>';
+    host.appendChild(cell);
+  });
+
+  /* тумблер балуна: клик по острову открывает/закрывает его карточки */
+  $$('.zone-node', host).forEach(function (node) {
+    node.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var cell = node.parentElement;
+      var balloon = cell.querySelector('.zone-balloon');
+      var willOpen = balloon.hidden;
+      UI.closeBalloons();
+      if (willOpen) {
+        balloon.hidden = false;
+        node.setAttribute('aria-expanded', 'true');
+        AudioFX.click();
+      }
+    });
+  });
+
+  /* карточка игры: клик — запуск (кнопка i — методика, как было в сетке) */
+  $$('.mapGameCard', host).forEach(function (card) {
+    var play = function () {
+      AudioFX.click();
+      Screens.openGame(card.dataset.play);
+    };
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('.mgInfo')) return;
+      play();
+    });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); }
+    });
+    card.querySelector('.mgInfo').addEventListener('click', function (e) {
       e.stopPropagation(); AudioFX.click();
       if (S().settings.access.pinHash && !(typeof Cabinet !== 'undefined' && Cabinet.unlocked)) { UI.pin.open(); return; }
       Screens.go('cabinet');
-      setTimeout(function () { var el = $('#method-' + g.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 240);
+      setTimeout(function () { var el = $('#method-' + card.dataset.info); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 240);
     });
-    grid.appendChild(card);
   });
+
+  /* клик мимо островов закрывает балуны (один обработчик на страницу) */
+  if (!UI._mapOutsideBound) {
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.zone-cell') || e.target.closest('.zone-node')) return;
+      UI.closeBalloons();
+    });
+    UI._mapOutsideBound = true;
+  }
 };
+
+/* закрыть все балуны карты */
+UI.closeBalloons = function () {
+  $$('#mapNodes .zone-balloon').forEach(function (b) { b.hidden = true; });
+  $$('#mapNodes .zone-node').forEach(function (n) { n.setAttribute('aria-expanded', 'false'); });
+};
+
+/* старое имя оставлено: renderGrid вызывается из boot/screens/cabinet */
+UI.renderGrid = UI.renderMap;
 
 /* ==================== UI: session helpers ==================== */
 UI.sessionElapsed = function () {
