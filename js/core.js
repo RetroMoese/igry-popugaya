@@ -53,6 +53,52 @@ Core.WORDBUILDER_DATA = [
     { char: 'Д', emoji: '🐬', name: 'дельфин' },
     { char: 'О', emoji: '☁️', name: 'облако' },
     { char: 'М', emoji: '⚽', name: 'мяч' }
+  ] },
+  { word: 'ЛУНА', answerEmoji: '🌙', letters: [
+    { char: 'Л', emoji: '🦊', name: 'лиса' },
+    { char: 'У', emoji: '🦆', name: 'утка' },
+    { char: 'Н', emoji: '🦏', name: 'носорог' },
+    { char: 'А', emoji: '🍉', name: 'арбуз' }
+  ] },
+  { word: 'РАК', answerEmoji: '🦞', letters: [
+    { char: 'Р', emoji: '🤖', name: 'робот' },
+    { char: 'А', emoji: '🍍', name: 'ананас' },
+    { char: 'К', emoji: '🧁', name: 'кекс' }
+  ] },
+  { word: 'СЛОН', answerEmoji: '🐘', letters: [
+    { char: 'С', emoji: '🐶', name: 'собака' },
+    { char: 'Л', emoji: '🦁', name: 'лев' },
+    { char: 'О', emoji: '👓', name: 'очки' },
+    { char: 'Н', emoji: '✂️', name: 'ножницы' }
+  ] },
+  { word: 'ЗИМА', answerEmoji: '❄️', letters: [
+    { char: 'З', emoji: '🦓', name: 'зебра' },
+    { char: 'И', emoji: '🦃', name: 'индюк' },
+    { char: 'М', emoji: '🐭', name: 'мышка' },
+    { char: 'А', emoji: '🍊', name: 'апельсин' }
+  ] },
+  { word: 'МАМА', answerEmoji: '👩', letters: [
+    { char: 'М', emoji: '🐻', name: 'медведь' },
+    { char: 'А', emoji: '🍉', name: 'арбуз' },
+    { char: 'М', emoji: '🍦', name: 'мороженое' },
+    { char: 'А', emoji: '🍊', name: 'апельсин' }
+  ] },
+  { word: 'СОВА', answerEmoji: '🦉', letters: [
+    { char: 'С', emoji: '🐶', name: 'собака' },
+    { char: 'О', emoji: '☁️', name: 'облако' },
+    { char: 'В', emoji: '🍒', name: 'вишня' },
+    { char: 'А', emoji: '🍍', name: 'ананас' }
+  ] },
+  { word: 'КИТ', answerEmoji: '🐳', letters: [
+    { char: 'К', emoji: '🧁', name: 'кекс' },
+    { char: 'И', emoji: '🦃', name: 'индюк' },
+    { char: 'Т', emoji: '🪓', name: 'топор' }
+  ] },
+  { word: 'ЛИСА', answerEmoji: '🦊', letters: [
+    { char: 'Л', emoji: '🍋', name: 'лимон' },
+    { char: 'И', emoji: '🦃', name: 'индюк' },
+    { char: 'С', emoji: '🐶', name: 'собака' },
+    { char: 'А', emoji: '🍍', name: 'ананас' }
   ] }
 ];
 

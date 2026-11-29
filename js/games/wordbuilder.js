@@ -104,21 +104,28 @@ var WordBuilderGame = {
 
   onBubble: function (bubble) {
     if (this._lock) return;
+    var self = this;
     var need = this._puzzle.letters[this._idx];
     var slots = $$('#wbSlots .wbSlot');
     if (bubble.dataset.char === need.char) {
-      /* верная буква: пузырь исчезает, буква встаёт в слот */
-      bubble.classList.add('used');
+      /* верная буква: призрачная буква летит из пузыря в слот по дуге */
       var slot = slots[this._idx];
-      slot.classList.add('filled');
-      slot.classList.remove('cur');
-      slot.innerHTML = '<span>' + need.char + '</span>';
-      var plate = $$('#wbImages .wb-imgCard')[this._idx];
-      if (plate) { plate.classList.add('solved'); plate.querySelector('.wbPlate').innerHTML = '<span>' + need.char + '</span>'; }
-      AudioFX.click();
-      this._idx++;
-      if (slots[this._idx]) slots[this._idx].classList.add('cur');
-      if (this._idx >= this._puzzle.word.length) this.win();
+      var place = function () {
+        bubble.classList.add('used');
+        slot.classList.add('filled');
+        slot.classList.remove('cur');
+        slot.innerHTML = '<span class="popIn">' + need.char + '</span>';
+        var plate = $$('#wbImages .wb-imgCard')[self._idx];
+        if (plate) { plate.classList.add('solved'); plate.querySelector('.wbPlate').innerHTML = '<span>' + need.char + '</span>'; }
+        AudioFX.click();
+        self._idx++;
+        if (slots[self._idx]) slots[self._idx].classList.add('cur');
+        if (self._idx >= self._puzzle.word.length) self.win();
+      };
+      var reduced = (typeof reducedMotion === 'function' && reducedMotion());
+      if (!reduced && typeof bubble.animate === 'function') {
+        this._flyLetter(bubble, slot, need.char, place);
+      } else place();
     } else {
       /* неверная буква: трясём пузырь, ничего не ставим */
       bubble.classList.remove('wrong');
@@ -128,12 +135,34 @@ var WordBuilderGame = {
     }
   },
 
+  /* призрачная буква летит из пузыря в слот по дуге (Web Animations API) */
+  _flyLetter: function (bubble, slot, ch, onDone) {
+    var b = bubble.getBoundingClientRect();
+    var s = slot.getBoundingClientRect();
+    var fly = document.createElement('div');
+    fly.className = 'wbFly';
+    fly.textContent = ch;
+    fly.style.left = (b.left + b.width / 2 - 30) + 'px';
+    fly.style.top = (b.top + b.height / 2 - 30) + 'px';
+    document.body.appendChild(fly);
+    var dx = (s.left + s.width / 2) - (b.left + b.width / 2);
+    var dy = (s.top + s.height / 2) - (b.top + b.height / 2);
+    var arc = Math.min(90, Math.abs(dx) * 0.3 + 30); /* дуга вверх */
+    var anim = fly.animate([
+      { transform: 'translate(0,0) scale(1.05)', opacity: 1 },
+      { transform: 'translate(' + dx * 0.5 + 'px,' + (dy * 0.5 - arc) + 'px) scale(1.18)', opacity: 1, offset: 0.55 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(0.72)', opacity: 0.9 }
+    ], { duration: 430, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    anim.onfinish = function () { fly.remove(); onDone(); };
+  },
+
   win: function () {
     this._lock = true;
     var word = this._puzzle.word;
     AudioFX.fanfare();
     UI.confetti.rain(70);
     UI.mascot.pose('happy');
+    KeshaVoice.say('wb.done', { fallbackText: 'Молодец! Ты собрал слово ' + word + '!' });
     award('wordbuilder', 3, ['Слово собрано: ' + word], { score: 3 });
     var ov = document.getElementById('wbAnswer');
     document.getElementById('wbAnswerEmoji').textContent = this._puzzle.answerEmoji;

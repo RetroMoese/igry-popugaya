@@ -287,3 +287,16 @@ select.sel option{background:var(--surface);color:var(--ink)}
   .wbSlot.filled span,.wb-answer-card,.wbBubble.wrong{animation:none}
   .wbBubble:hover{transform:none}
 }
+
+/* ---------- WordBuilder: полёт буквы и наградная сцена ---------- */
+.wbFly{position:fixed;z-index:120;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:30px;font-weight:900;color:#071E18;pointer-events:none;
+  background:radial-gradient(circle at 32% 24%,#FFFFFF 0%,#BFE9FF 24%,#2E9BD6 66%,#0A5E96 100%);
+  box-shadow:0 6px 0 #0A4E7C,0 12px 20px rgba(0,0,0,.35),inset 0 6px 10px rgba(255,255,255,.85)}
+.wbSlot.filled span.popIn{animation:wbPopBounce .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wbPopBounce{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
+.wb-answer-stars{font-size:34px;letter-spacing:8px;color:var(--gold);margin-bottom:6px}
+.wb-answer-stars span{display:inline-block;animation:wbStarPop .5s var(--pop) both}
+.wb-answer-stars span:nth-child(2){animation-delay:.15s}
+.wb-answer-stars span:nth-child(3){animation-delay:.3s}
+@keyframes wbStarPop{0%{opacity:0;transform:scale(0) rotate(-30deg)}70%{transform:scale(1.4) rotate(8deg)}100%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.wbFly{display:none}.wbSlot.filled span.popIn,.wb-answer-stars span{animation:none}}
