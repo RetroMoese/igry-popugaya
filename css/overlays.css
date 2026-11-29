@@ -113,3 +113,52 @@
 /* базовые стили .toast перенесены в css/toast.css (модуль Toast) */
 #fx{position:fixed;inset:0;z-index:100;pointer-events:none}
 
+
+/* ============================================================
+   ПОДАРОК ЗА ЗАНЯТИЕ: праздничный оверлей (блёстки, коробка,
+   shake, конфетти через UI.confetti.rain, вылет конфетки).
+   Момент запускается действием ребёнка — остальное тихо.
+   ============================================================ */
+#giftOverlay{position:fixed;inset:0;z-index:98;background:rgba(7,26,20,.85);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px)}
+#giftOverlay[hidden]{display:none}
+.giftCard{position:relative;width:min(460px,94vw);max-height:92vh;overflow-y:auto;background:var(--surface);color:var(--ink);border:4px solid var(--gold);border-radius:28px;padding:26px 22px;text-align:center;box-shadow:0 26px 60px rgba(0,0,0,.5);animation:giftIn .35s var(--pop) both}
+@keyframes giftIn{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
+.giftCard::before{ /* блёстки */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:
+    radial-gradient(circle at 14% 22%,rgba(255,197,61,.6) 0 3px,transparent 5px),
+    radial-gradient(circle at 84% 16%,rgba(255,122,26,.5) 0 3px,transparent 5px),
+    radial-gradient(circle at 72% 84%,rgba(232,67,147,.45) 0 3px,transparent 5px),
+    radial-gradient(circle at 22% 78%,rgba(14,125,194,.45) 0 3px,transparent 5px),
+    radial-gradient(circle at 50% 8%,rgba(76,168,24,.4) 0 2px,transparent 4px),
+    radial-gradient(circle at 92% 52%,rgba(255,197,61,.5) 0 2px,transparent 4px);
+}
+.giftCard > *{position:relative}
+.giftCard h2{font-family:var(--disp);font-size:21px;color:var(--tiger-deep);margin:6px 0 2px}
+.giftCard .gLead{font-size:15px;font-weight:900;color:var(--ink-soft);margin-bottom:16px}
+.gKesha{font-size:54px;line-height:1;animation:keshaBob 2.2s var(--ease) infinite}
+@keyframes keshaBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+/* коробка с бантом */
+.giftBoxArt{position:relative;width:160px;height:150px;margin:8px auto 12px}
+.giftBoxArt .gbBody{position:absolute;bottom:0;left:20px;right:20px;height:88px;background:linear-gradient(180deg,#FF7A1A,#C24E03);border:3px solid #33200F;border-radius:10px;transition:transform .45s var(--ease),opacity .45s}
+.giftBoxArt .gbRibbon{position:absolute;left:50%;top:0;bottom:0;width:24px;transform:translateX(-50%);background:#FFC53D;border-left:3px solid #33200F;border-right:3px solid #33200F}
+.giftBoxArt .gbLid{position:absolute;top:34px;left:6px;right:6px;height:32px;background:#E84393;border:3px solid #33200F;border-radius:8px;transition:transform .5s var(--pop),opacity .5s}
+.giftBoxArt .gbBow{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:56px;height:22px;z-index:2;transition:transform .5s var(--pop),opacity .5s}
+.giftBoxArt .gbBow::before,.giftBoxArt .gbBow::after{content:"";position:absolute;top:0;width:24px;height:20px;background:#FFC53D;border:3px solid #33200F;border-radius:50% 50% 45% 45%}
+.giftBoxArt .gbBow::before{left:0;transform:rotate(-24deg)}
+.giftBoxArt .gbBow::after{right:0;transform:rotate(24deg)}
+.giftBoxArt.shaking{animation:giftShake .5s ease-in-out 2}
+@keyframes giftShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) translateY(-5px)}75%{transform:rotate(7deg) translateY(-5px)}}
+.giftBoxArt.opened .gbLid{transform:translateY(-64px) rotate(-16deg);opacity:0}
+.giftBoxArt.opened .gbBow{transform:translateX(-50%) translateY(-64px);opacity:0}
+.giftBoxArt.opened .gbBody{transform:scale(.15);opacity:0}
+/* конфетка и финал */
+.gCandy{font-size:92px;line-height:1;margin:4px 0 6px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3));animation:candyPop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes candyPop{0%{transform:scale(0) translateY(34px) rotate(-40deg)}60%{transform:scale(1.28) rotate(9deg)}100%{transform:scale(1) rotate(0)}}
+.gNote{font-size:14px;font-weight:900;color:var(--ink-soft);background:var(--surface2);border:2px dashed var(--gold);border-radius:14px;padding:10px 12px;margin:0 0 14px;animation:giftIn .4s var(--ease) both}
+#giftOverlay .btnP.gold{background:var(--gold);color:#071E18;box-shadow:0 5px 0 #B8860B}
+#giftOverlay .btnP,#giftOverlay .gCandy,#giftOverlay .gNote{animation:giftIn .35s var(--ease) both}
+@media (prefers-reduced-motion:reduce){
+  .gKesha,.giftBoxArt.shaking,.gCandy,.giftCard,.giftCard::before{animation:none!important}
+  .giftBoxArt.opened .gbLid{opacity:0}
+}

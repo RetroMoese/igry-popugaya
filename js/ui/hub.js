@@ -145,9 +145,55 @@ UI.openZone = function (zid) {
   cover.style.setProperty('--zc', z.color);
   $('#zoneCoverTitle').innerHTML = z.emoji + ' Остров «' + esc(z.name) + '»';
   Screens.titles.zone = z.emoji + ' Остров «' + z.name + '»';
-  /* биом острова: уникальный фон + стеклянные карточки (css/zones.css) */
+  /* биом острова: уникальный фон + стеклянные карточки + живые частицы (css/zones.css) */
   $('#screen-zone').className = 'screen theme-' + zid;
+  UI.spawnZoneParticles(zid);
   Screens.go('zone');
+};
+
+/* частицы биома: 10–15 штук (меньше на touch), чистый CSS-анимации */
+UI.spawnZoneParticles = function (zid) {
+  var layer = document.querySelector('#screen-zone .bg-animation-layer');
+  if (!layer) return;
+  layer.innerHTML = '';
+  var coarse = matchMedia('(pointer: coarse)').matches;
+  var N = coarse ? 8 : 13;
+  var rnd = function (a, b) { return a + Adapters.random() * (b - a); };
+  var span = function (cls, text) {
+    var s = document.createElement('span');
+    s.className = cls;
+    if (text) s.textContent = text;
+    s.style.left = rnd(2, 96) + '%';
+    s.style.setProperty('--fs', Math.round(rnd(15, 27)) + 'px');
+    s.style.setProperty('--dur', rnd(7, 14).toFixed(1) + 's');
+    s.style.setProperty('--del', (-rnd(0, 12)).toFixed(1) + 's');
+    s.setAttribute('aria-hidden', 'true');
+    layer.appendChild(s);
+    return s;
+  };
+  var i, s;
+  if (zid === 'sounds') {
+    var leaves = ['🍃', '🌿', '🪶'];
+    for (i = 0; i < N; i++) span('pLeaf', leaves[i % leaves.length]);
+  } else if (zid === 'rhythm') {
+    var notes = ['♪', '♫', '♬'];
+    for (i = 0; i < N; i++) span('pNote', notes[i % notes.length]);
+  } else if (zid === 'breath') {
+    for (i = 0; i < N; i++) span('pBubble');
+  } else if (zid === 'logic') {
+    for (i = 0; i < N; i++) {
+      s = span('pStar', '✦');
+      s.style.top = rnd(4, 88) + '%';
+      s.style.setProperty('--dur', rnd(2.5, 5).toFixed(1) + 's');
+    }
+  } else if (zid === 'creativity') {
+    var drops = ['🎨', '🖌️', '🌈', '✨'];
+    for (i = 0; i < N; i++) {
+      s = span('pStar', drops[i % drops.length]);
+      s.style.top = rnd(4, 88) + '%';
+      s.style.setProperty('--dur', rnd(3, 6).toFixed(1) + 's');
+    }
+  }
 };
 
 /* старое имя оставлено: renderGrid вызывается из boot/screens/cabinet */
@@ -200,13 +246,57 @@ UI.finishSession = function () {
         if (typeof Recorder !== 'undefined') Recorder.stop(); /* клип попытки уходит в Recorder.clips */
         UI.drawer.close(); UI.refreshHeader();
         if (typeof Cabinet !== 'undefined' && Cabinet.renderAll) Cabinet.renderAll();
-        UI.confetti.rain(60);
-        praise('perfect', { text: 'Занятие сохранено!' });
+        praise('perfect', { text: 'Молодец! Занятие окончено!' });
         KeshaVoice.say('session.end', { fallbackText: 'Занятие завершено. Молодец!' });
         Achievements.check({});
-        UI.toast('Занятие сохранено в журнал ✅');
-        if (stars > 0) Toast.stars(stars, 'Звёзды за занятие');
+        /* вместо тоста — праздничная механика «Подарок за занятие» */
+        UI.giftBox.open();
       });
+
+      /* ==================== Подарок за занятие ==================== */
+      UI.giftBox = {
+        open: function () {
+          var ov = document.getElementById('giftOverlay');
+          ov.hidden = false;
+          ov.innerHTML =
+            '<div class="giftCard">' +
+              '<div class="gKesha" aria-hidden="true">🦜</div>' +
+              '<h2>Молодец! Занятие окончено.</h2>' +
+              '<p class="gLead">Ты заработал подарок!</p>' +
+              '<button class="btnP green" id="giftOpenBtn">🎁 Открыть подарок</button>' +
+              '<div class="giftStage" hidden>' +
+                '<div class="giftBoxArt" aria-hidden="true"><span class="gbBow"></span><span class="gbLid"></span><span class="gbBody"><i class="gbRibbon"></i></span></div>' +
+                '<div class="gCandy" hidden>🍬</div>' +
+                '<p class="gNote" hidden>Покажи этот экран маме — и она даст тебе настоящую конфетку!</p>' +
+                '<button class="btnP gold" id="giftDoneBtn" hidden>Ура! 🎉</button>' +
+              '</div>' +
+            '</div>';
+          $('#giftOpenBtn').addEventListener('click', function () { UI.giftBox.reveal(); });
+          $('#giftDoneBtn').addEventListener('click', function () { UI.giftBox.close(); });
+          AudioFX.success();
+        },
+        reveal: function () {
+          var ov = document.getElementById('giftOverlay');
+          $('#giftOpenBtn').style.display = 'none';
+          ov.querySelector('.giftStage').hidden = false;
+          var box = ov.querySelector('.giftBoxArt');
+          box.classList.add('shaking'); /* коробка трясётся… */
+          AudioFX.chime();
+          setTimeout(function () {
+            box.classList.remove('shaking');
+            box.classList.add('opened');   /* крышка улетает, коробка «растворяется» */
+            ov.querySelector('.gCandy').hidden = false;      /* конфетка выскакивает */
+            ov.querySelector('.gNote').hidden = false;
+            ov.querySelector('#giftDoneBtn').hidden = false;
+            UI.confetti.rain(90);          /* взрыв конфетти */
+            AudioFX.fanfare();
+          }, 1000);
+        },
+        close: function () {
+          var ov = document.getElementById('giftOverlay');
+          ov.hidden = true; ov.innerHTML = '';
+        }
+      };
       $('#sessBack').addEventListener('click', function () { UI.drawer.close(); });
     });
 };
