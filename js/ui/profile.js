@@ -46,7 +46,9 @@ UI.profile = {
       '<div class="profCover" style="--pc:' + p.color + '">' +
         '<button class="profPrint" id="profPdf" title="Сохранить в PDF">🖨 PDF</button>' +
         '<div class="profAvaRow">' +
-          '<span class="profAva">' + p.avatar + '<span class="profLvBadge">' + lv.lv.emoji + '</span></span>' +
+          '<div class="pAvaRing' + (lv.next ? '' : ' ringMaster') + '" style="--pct:' + Math.round(this.levelProgress(lv) * 100) + '%;--ring:' + lv.lv.ring + '">' +
+            '<span class="profAva">' + p.avatar + '<span class="profLvBadge">' + lv.lv.emoji + '</span></span>' +
+          '</div>' +
           '<div class="profAvaSide">' +
             '<div class="profKids">' + S().profiles.map(function (k) {
               return '<button class="profKid' + (k.id === p.id ? ' on' : '') + '" data-pk="' + k.id + '" title="' + esc(k.name) + '">' + k.avatar + '</button>';
@@ -103,44 +105,99 @@ UI.profile = {
   /* ---------- линза: ребёнок ---------- */
   childLens: function (p, lv) {
     var info = typeof Streak !== 'undefined' ? Streak.info(p.id) : { current: 0, todayStars: 0, goal: 5, done: false };
-    var tiles = Core.GAME_KEYS.map(function (k) {
-      var g = Core.GAMES[k], best = p.best[k] || 0;
-      return '<button class="profTile" data-play="' + k + '" style="--ac:' + g.color + '">' +
-        '<span class="ptEmoji">' + g.emoji + '</span><b>' + esc(g.name) + '</b>' +
-        '<span class="ptStars">' + [0, 1, 2].map(function (i) { return i < best ? '★' : '☆'; }).join('') + '</span></button>';
+    var out = '';
+
+    /* --- 1. Статус: огонь серии + мини-календарь 7 дней + банка цели --- */
+    var week = this.last7(p);
+    var weekHtml = week.map(function (d) {
+      return '<div class="wkDay' + (d.stars > 0 ? ' lit' : '') + (d.today ? ' today' : '') + '" title="' + d.label + ': ' + d.stars + ' ⭐">' +
+        '<span class="wkDot">' + (d.stars > 0 ? '★' : '') + '</span><small>' + d.label + '</small></div>';
     }).join('');
+    var pct = Math.min(100, Math.round(info.todayStars / info.goal * 100));
+    out += '<div class="kidStatusCard">' +
+        '<div class="kscFlameWrap"><span class="kscFlame" aria-hidden="true">🔥</span><small>Серия: <b>' + info.current + '</b></small></div>' +
+        '<div class="kscWeek" role="group" aria-label="Последние 7 дней">' + weekHtml + '</div>' +
+        '<div class="kscJar" role="img" aria-label="Банка цели: ' + info.todayStars + ' из ' + info.goal + ' звёзд">' +
+          '<span class="jarLid" aria-hidden="true"></span>' +
+          '<span class="jarGlass"><span class="jarFill" style="height:' + pct + '%"></span><span class="jarShine" aria-hidden="true"></span></span>' +
+          '<span class="jarLabel">' + info.todayStars + '/' + info.goal + ' ⭐</span>' +
+        '</div>' +
+      '</div>';
 
-    var feed = [];
-    (p.achievementLog || []).slice(-10).reverse().forEach(function (a) {
-      var cat = Achievements.byId ? Achievements.byId(a.id) : null;
-      feed.push({ date: a.date, text: (cat ? cat.emoji + ' Награда: ' + cat.name : '🏅 Награда: ' + a.id) });
+    /* --- 2. Карточки игр по зонам (карты настольной игры) --- */
+    var self = this;
+    Object.keys(Core.ZONES).forEach(function (zid) {
+      var z = Core.ZONES[zid];
+      var games = GameRegistry.list().filter(function (g) { return g.id && Core.GAMES[g.id] && Core.GAMES[g.id].zone === zid; });
+      if (!games.length) return;
+      out += '<h3 class="profH3 zoneHead" style="--zc:' + z.color + '">' + z.emoji + ' ' + esc(z.name) + '</h3>';
+      out += '<div class="advRow">' + games.map(function (g) {
+        var best = p.best[g.id] || 0;
+        return '<button class="advCard' + (best === 3 ? ' perfect' : '') + '" data-play="' + g.id + '" style="--ac:' + g.color + '" aria-label="Играть: ' + esc(g.name) + '">' +
+          '<span class="acStars best" data-best="' + g.id + '" aria-label="Рекорд: ' + best + ' из 3 звёзд">' +
+            [0, 1, 2].map(function (i) { return '<span class="' + (i < best ? 'lit' : '') + '">' + (i < best ? '★' : '☆') + '</span>'; }).join('') +
+          '</span>' +
+          '<span class="acArt" aria-hidden="true">' + g.emoji + '</span>' +
+          '<b>' + esc(g.name) + '</b>' +
+          '<small>' + esc(g.skill) + '</small>' +
+        '</button>';
+      }).join('') + '</div>';
     });
-    this.diary(p.id).slice(0, 6).forEach(function (s) {
-      feed.push({ date: s.date, text: '🎮 Занятие: ' + s.entries.length + ' ' + plural(s.entries.length, ['игра', 'игры', 'игр']) + ' · ⭐ ' + Core.sessionStars(s) + (s.note ? ' · ' + s.note : '') });
-    });
-    feed.sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
-    feed = feed.slice(0, 12);
 
-    return '<div class="profStatus">' +
-        '<span>🔥 Серия: <b>' + info.current + '</b> ' + plural(info.current, ['день', 'дня', 'дней']) + '</span>' +
-        '<span>Рекорд: <b>' + info.best + '</b></span>' +
-      '</div>' +
-      '<div class="profGoal"><div class="dgHead"><b>🎯 Цель на сегодня</b><span id="dgCount">' + info.todayStars + '/' + info.goal + ' ⭐</span></div>' +
-      '<div class="dgBar"><i id="dgFill" style="transform:scaleX(' + Math.min(1, info.todayStars / info.goal) + ')"></i></div></div>' +
-      '<div class="profLevelBar"><div class="dgHead"><b>' + lv.lv.emoji + ' ' + lv.lv.name + '</b><span>' +
-        (lv.next ? 'до ' + lv.next.emoji + ' ' + lv.next.name + ': ещё ' + (lv.next.min - lv.stars) + ' ⭐' : 'максимум!') + '</span></div>' +
-      '<div class="dgBar"><i style="transform:scaleX(' + this.levelProgress(lv) + ')"></i></div></div>' +
-      '<div class="profGrid">' + tiles + '</div>' +
-      '<h3 class="profH3">🛤 Мой путь</h3>' +
-      '<div class="profFeed">' + (feed.length ? feed.map(function (f) {
-        var d = new Date(f.date);
-        return '<div class="profFeedRow"><small>' + d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</small><span>' + esc(f.text) + '</span></div>';
-      }).join('') : '<div class="profEmpty">Пока пусто — сыграйте первую игру!</div>') + '</div>' +
-      this.childRewards(p) +
-      this.drawingGallery(p);
+    /* --- 3. Лента «Мой путь» — таймлайн карточек-поляроидов --- */
+    var feed = this.shortFeed(p);
+    out += '<h3 class="profH3">🛤 Мой путь</h3>' +
+      '<div class="tlWrap"><i class="tlLine" aria-hidden="true"></i>' +
+      (feed.length ? feed.map(function (f, i) {
+        return '<div class="tlCard ' + (i % 2 ? 'r' : 'l') + '">' +
+          '<span class="tlIcon" aria-hidden="true">' + f.icon + '</span>' +
+          '<span class="tlText">' + esc(f.text) + '</span>' +
+          '<small>' + f.date + '</small></div>';
+      }).join('') : '<div class="profEmpty">Здесь появятся твои приключения! 🗺</div>') + '</div>';
+
+    /* --- 4. Медали на деревянной полке --- */
+    out += this.childRewards(p);
+
+    /* --- 5. Галерея рисунков на стене --- */
+    out += this.drawingGallery(p);
+    return out;
   },
 
-  /* 🏆 Мои награды: ТОЛЬКО полученные — незаработанные ребёнок не видит */
+  /* последние 7 дней: звёзды из daily.days + занятий (история) */
+  last7: function (p) {
+    var d = Object.assign({}, (p.daily && p.daily.days) || {});
+    this.diary(p.id).forEach(function (s) {
+      var k = isoDay(new Date(s.date));
+      d[k] = Math.max(d[k] || 0, Core.sessionStars(s));
+    });
+    var out = [], now = new Date();
+    for (var i = 6; i >= 0; i--) {
+      var dt = new Date(now.getTime() - i * 86400000);
+      var k = isoDay(dt);
+      out.push({ key: k, label: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][dt.getDay()], stars: d[k] || 0, today: i === 0 });
+    }
+    return out;
+  },
+
+  /* короткие записи ленты: только суть — эмодзи, суть, звёзды (без системного текста) */
+  shortFeed: function (p) {
+    var feed = [];
+    this.diary(p.id).slice(0, 8).forEach(function (s) {
+      s.entries.forEach(function (e) {
+        var g = Core.GAMES[e.game];
+        feed.push({ date: s.date, icon: g.emoji, text: g.name + ' +' + e.stars + ' ⭐' });
+      });
+    });
+    (p.achievementLog || []).slice(-10).forEach(function (a) {
+      var cat = Achievements.byId(a.id);
+      if (cat) feed.push({ date: a.date, icon: '🏅', text: 'Награда: ' + cat.name });
+    });
+    feed.sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+    return feed.slice(0, 12);
+  },
+
+  /* 🏆 Мои медали: ТОЛЬКО полученные — на деревянной полке с бликом;
+     незаработанные ребёнок не видит (они — в линзе родителя) */
   childRewards: function (p) {
     var log = p.achievementLog || [];
     var items = (p.achievements || []).map(function (id) {
@@ -148,11 +205,15 @@ UI.profile = {
       if (!a) return '';
       var l = log.filter(function (x) { return x.id === id; })[0];
       var when = l ? new Date(l.date).toLocaleDateString('ru-RU') : '';
-      return '<div class="sticker on"><div class="disc">' + a.emoji + '</div><small>' + esc(a.name) + '</small>' +
-        (when ? '<em class="rwDate">' + when + '</em>' : '') + '</div>';
+      return '<div class="medal on"><span class="mdRibbon" aria-hidden="true"></span>' +
+        '<div class="mdDisc" aria-hidden="true">' + a.emoji + '</div>' +
+        '<small>' + esc(a.name) + '</small>' + (when ? '<em>' + when + '</em>' : '') + '</div>';
     }).join('');
-    return '<h3 class="profH3">🏆 Мои награды <small class="profHint">' + (p.achievements || []).length + ' из ' + Achievements.catalog.length + '</small></h3>' +
-      '<div class="rewardGrid">' + (items || '<div class="profEmpty">Награды появятся здесь, когда ты заработаешь их в играх! 🌟</div>') + '</div>';
+    return '<h3 class="profH3">🏆 Мои медали <small class="profHint">' + (p.achievements || []).length + ' из ' + Achievements.catalog.length + '</small></h3>' +
+      '<div class="medalBoard">' +
+        '<div class="medalRow">' + (items || '<div class="profEmpty">Медали появятся, когда ты заработаешь их в играх! 🌟</div>') + '</div>' +
+        '<div class="woodBoard" aria-hidden="true"></div>' +
+      '</div>';
   },
 
   /* 🎨 Мои рисунки: галерея из PaintStore (kesha_drawings_<pid>) */

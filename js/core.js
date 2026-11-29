@@ -371,10 +371,10 @@ Core.emptyBest = function () { return Core.GAME_KEYS.reduce(function (a, k) { a[
 Core.GOAL_STARS = 5;
 /* уровни аватара для экрана профиля */
 Core.LEVELS = [
-  { min: 0, emoji: '🥚', name: 'Новичок' },
-  { min: 10, emoji: '🐣', name: 'Ученик' },
-  { min: 30, emoji: '🦜', name: 'Говорун' },
-  { min: 60, emoji: '🏆', name: 'Мастер' }
+  { min: 0, emoji: '🥚', name: 'Новичок', ring: '#4A90D9' },
+  { min: 10, emoji: '🐣', name: 'Ученик', ring: '#4CA818' },
+  { min: 30, emoji: '🦜', name: 'Говорун', ring: '#FFC53D' },
+  { min: 60, emoji: '🏆', name: 'Мастер', ring: '#FF4D6D' }
 ];
 Core.levelOf = function (totalStars) {
   var lv = Core.LEVELS[0];
