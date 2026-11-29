@@ -709,13 +709,15 @@
 <section class="screen gameScreen" id="screen-paint" hidden>
   <div class="paint-toolbar">
     <div class="paintGroup" id="paintColors" role="group" aria-label="Цвета кистей"></div>
+    <div class="paintGroup" id="paintTools" role="group" aria-label="Инструменты"></div>
     <div class="paintGroup" id="paintSizes" role="group" aria-label="Толщина кисти"></div>
-    <button class="tool paintToolBtn" id="paintEraser" title="Ластик" aria-label="Ластик">🧽</button>
+    <button class="tool paintToolBtn" id="paintFillShape" title="Заливать фигуры цветом" aria-label="Заливать фигуры цветом" aria-pressed="false">🏳️</button>
     <button class="tool paintToolBtn" id="paintClear" title="Очистить холст" aria-label="Очистить">🗑</button>
     <button class="btnP green" id="paintSave">💾 Сохранить</button>
   </div>
   <div class="stage" id="paintStage">
     <canvas id="paintCanvas" role="img" aria-label="Белый холст для рисования: выбери цвет и рисуй пальцем или мышкой"></canvas>
+    <canvas id="paintPreviewCanvas" aria-hidden="true"></canvas>
   </div>
   <div class="dock"><div class="dockTools" style="width:100%;justify-content:center;">
     <button class="tool introBtn" data-game="paint" title="Кеша объяснит" aria-label="Инструкция Кеши">🦜</button>
