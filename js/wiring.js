@@ -264,6 +264,7 @@ var meterFills = $$('.micMeterFill'), voiceWarns = $$('.voiceWarn');
 var rafId = 0, last = Adapters.perf(), sessionAcc = 0;
 function tick(now) {
   var dt = Math.min((now - last) / 1000, .05); last = now;
+  if (document.hidden) { rafId = Adapters.raf(tick); return; } /* батарея: фон = ноль работы */
   var t = now / 1000;
   Mic.update(dt, t); Input.update(dt); UI.mascot.tick(dt);
   var g = GameRegistry[Screens.cur];

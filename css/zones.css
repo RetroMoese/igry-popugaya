@@ -226,3 +226,10 @@ body[class*='theme-'] .centerCol::before{
 }
 /* немного частиц и в играх — тише, чем на острове */
 .game-particles{opacity:.6}
+
+/* читаемость заголовков игр на светлых биомах (контраст был 1.21:1) */
+body[class*='theme-'] .qTitle{color:#FFF6E3;text-shadow:0 2px 6px rgba(7,26,20,.9),0 0 16px rgba(7,26,20,.7)}
+body[class*='theme-'] .qSub,body[class*='theme-'] .hudChip{text-shadow:0 1px 4px rgba(7,26,20,.8)}
+body[class*='theme-'] .centerCol::before{
+  background:radial-gradient(ellipse at 50% 26%,rgba(7,26,20,.55) 0%,rgba(7,26,20,.28) 55%,transparent 80%);
+}

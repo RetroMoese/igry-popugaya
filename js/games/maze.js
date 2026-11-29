@@ -10,7 +10,7 @@ var MazeGame = {
   art: function () { return '<div style="font-size:50px;line-height:1">🌀</div>'; },
 
   _canvas: null, _ctx: null, _drawing: false, _won: false,
-  _path: null, _start: null, _end: null, _pathWidth: 40, _boundUp: false,
+  _path: null, _start: null, _end: null, _pathWidth: 40, _boundUp: false, _boundCanvas: false,
   _last: null, _hintAt: 0, /* след + троттлинг подсказки старта */
 
   start: function () { this._init(); },
@@ -24,13 +24,18 @@ var MazeGame = {
     this._canvas = $('#mazeCanvas');
     this._ctx = this._canvas.getContext('2d');
     this._resize(); this._buildLevel();
-    if (!this._boundUp) { /* один раз на страницу — иначе слушатели копятся при каждом входе */
+    /* все слушатели — ровно один раз на страницу: каждый вход в игру
+       иначе добавлял бы вторую копию (двойные тосты, двойная отрисовка) */
+    if (!this._boundUp) {
       window.addEventListener('pointerup', function () { self._onUp(); });
       this._boundUp = true;
     }
-    this._canvas.addEventListener('pointerdown', function (e) { self._onDown(e); });
-    this._canvas.addEventListener('pointermove', function (e) { self._onMove(e); });
-    $('#mazeRestart').addEventListener('click', function () { AudioFX.click(); self._buildLevel(); });
+    if (!this._boundCanvas) {
+      this._canvas.addEventListener('pointerdown', function (e) { self._onDown(e); });
+      this._canvas.addEventListener('pointermove', function (e) { self._onMove(e); });
+      $('#mazeRestart').addEventListener('click', function () { AudioFX.click(); self._buildLevel(); });
+      this._boundCanvas = true;
+    }
   },
 
   _resize: function () {

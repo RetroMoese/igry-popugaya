@@ -17,7 +17,19 @@ var PaintStore = {
     var arr = this.list(pid);
     arr.push({ id: 'd' + Adapters.now(), dataUrl: dataUrl, date: Adapters.now(), title: String(title || 'Мой рисунок').slice(0, 40) });
     while (arr.length > this.MAX) arr.shift(); /* FIFO: старые вытесняются */
-    Adapters.storage.set(this.key(pid), JSON.stringify(arr));
+    /* QuotaExceededError не роняет приложение: сначала выбрасываем самые
+       старые рисунки, если не помогло — честно сообщаем и теряем только новое */
+    var self = this;
+    var ok = Adapters.storage.setSafe(this.key(pid), JSON.stringify(arr), function () {
+      while (arr.length > 0) {
+        arr.shift();
+        if (Adapters.storage.set(self.key(pid), JSON.stringify(arr))) return;
+      }
+    });
+    if (!ok) {
+      Toast.show({ kind: 'warn', text: 'Память устройства заполнена — рисунок не поместился 🧹' });
+      return this.list(pid);
+    }
     return arr;
   },
   remove: function (pid, id) {

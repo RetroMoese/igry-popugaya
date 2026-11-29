@@ -27,6 +27,12 @@ var WordBuilderGame = {
       var b = e.target.closest('.wbBubble');
       if (b) self.onBubble(b);
     });
+    /* озвучка картинок — делегирование тут, а не в renderImages:
+       иначе каждый рестарт добавлял бы копию слушателя (утечка) */
+    $('#wbImages').addEventListener('click', function (e) {
+      var b = e.target.closest('.wbSay');
+      if (b) KeshaVoice.say('wb.' + b.dataset.say, { fallbackText: b.dataset.say });
+    });
     $('#wbRestart').addEventListener('click', function () { AudioFX.click(); self.restart(); });
     $('#wbNext').addEventListener('click', function () { AudioFX.click(); self.restart(); });
     this._bound = true;
@@ -46,7 +52,7 @@ var WordBuilderGame = {
   },
 
   renderImages: function () {
-    var self = this, host = $('#wbImages');
+    var host = $('#wbImages');
     host.innerHTML = '';
     this._puzzle.letters.forEach(function (l) {
       var card = document.createElement('div');
@@ -56,10 +62,6 @@ var WordBuilderGame = {
         '<div class="wbe">' + l.emoji + '</div>' +
         '<div class="wbPlate"><span>?</span></div>';
       host.appendChild(card);
-    });
-    host.addEventListener('click', function (e) {
-      var b = e.target.closest('.wbSay');
-      if (b) KeshaVoice.say('wb.' + b.dataset.say, { fallbackText: b.dataset.say });
     });
   },
 
@@ -98,6 +100,7 @@ var WordBuilderGame = {
       b.className = 'wbBubble';
       b.dataset.char = c;
       b.textContent = c;
+      b.setAttribute('aria-label', 'Буква ' + c);
       host.appendChild(b);
     });
   },

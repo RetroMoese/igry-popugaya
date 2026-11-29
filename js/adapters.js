@@ -12,6 +12,16 @@ var Adapters = {
   storage: {
     get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    /* запись с обработкой QuotaExceededError: onQuota() даёт хозяину данных
+       освободить место (выбросить старое), затем одна повторная попытка */
+    setSafe: function (k, v, onQuota) {
+      if (this.set(k, v)) return true;
+      if (typeof onQuota === 'function') {
+        try { onQuota(); if (this.set(k, v)) return true; } catch (e) {}
+      }
+      Adapters.error('storage', new Error('localStorage quota exceeded: ' + k));
+      return false;
+    },
     del: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
   },
   now: function () { return Date.now(); },
