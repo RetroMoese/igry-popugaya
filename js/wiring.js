@@ -3,8 +3,9 @@
 /* ==================== static wiring ==================== */
 $('#btnBack').addEventListener('click', function () { AudioFX.click(); KeshaVoice.say('nav.backToGames', { fallbackText: 'Возвращаемся к играм.' }); Screens.go('hub'); });
 $('#logoBtn').addEventListener('click', function () { AudioFX.click(); Screens.go('hub'); });
-$('#heroStart').addEventListener('click', function () { AudioFX.click(); Cabinet.open(); });
 $('#btnCabinet').addEventListener('click', function () { AudioFX.click(); Cabinet.open(); });
+$('#btnSession').addEventListener('click', function () { AudioFX.click(); Cabinet.open(); }); /* занятие запускается во вкладке «Занятие» */
+$('#aboutBtn').addEventListener('click', function () { AudioFX.click(); UI.aboutDrawer(); });
 $('#sessChip').addEventListener('click', function () { AudioFX.click(); Cabinet.open(); });
 $('#kidFab').addEventListener('click', function () { AudioFX.click(); Cabinet.profileForm(null); });
 $('#childChip').addEventListener('click', function () {

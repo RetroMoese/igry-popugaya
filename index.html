@@ -113,7 +113,7 @@
     <b>Игры <i>Попугая</i></b>
   </button>
   <span id="hdrTitle" hidden></span>
-  <nav class="hnav" id="hubNav" aria-label="Разделы главной">
+  <nav class="hnav" id="hubNav" aria-label="Разделы главной" hidden>
     <a href="#games" class="active" data-spy="games">Игры</a>
     <a href="#about" data-spy="about">О комплексе</a>
   </nav>
@@ -129,6 +129,7 @@
   <button class="chip" id="micChip" title="Микрофон" aria-label="Микрофон"><i id="micDot"></i>🎤</button>
   <button class="chip" id="btnSound" title="Звук" aria-label="Звук">🔊</button>
   <button class="chip" id="btnPhone" title="Открыть на телефоне" aria-label="Открыть на телефоне">📲</button>
+  <button class="chip" id="btnSession" title="Начать занятие" aria-label="Начать занятие">▶</button>
   <button class="chip" id="btnCabinet">🗂 <span>Кабинет</span></button>
 </header>
 
@@ -207,17 +208,14 @@
     </div>
     <div class="heroTxt">
       <h1><span class="w1">Дыши.</span> <span class="w2">Думай.</span> <span class="w3">Говори!</span></h1>
-      <p>Одиннадцать мини-игр для занятий с логопедом: воздушная струя, твёрдые и мягкие звуки, слоги, ритмы, счёт, логика и творчество. Кеша объясняет каждую игру голосом, хвалит после каждого раунда, а кабинет специалиста ведёт расписание, цели и прогресс.</p>
+      <p>Двенадцать игр и говорящий попугай Кеша — занимайся каждый день понемногу, и речь зазвучит красиво!</p>
       <div class="heroChips">
         <span>🎮 12 мини-игр</span>
         <span>🦜 нейро-озвучка Кеши</span>
         <span>🏆 16 достижений</span>
-        <span>🗓 кабинет специалиста</span>
       </div>
       <div class="heroBtns">
-        <a class="cta" href="#games">Выбрать игру 🪶</a>
-        <button class="cta alt" id="heroStart">▶ Начать занятие</button>
-        <button class="cta sky" id="heroPhone">📲 На телефон</button>
+        <a class="cta" href="#games">🎮 Выбрать игру</a>
       </div>
     </div>
   </div>
@@ -305,18 +303,10 @@
     <div class="map-nodes" id="mapNodes"></div>
   </div>
 
-  <div id="about">
-    <div class="aboutBox">
-      <h3>🪶 О комплексе</h3>
-      <div class="aboutChips">
-        <div><b>🎤</b>Микрофон ловит поток воздуха: голос отсекается полосовым фильтром и voiceRatio. Звук не покидает устройство.</div>
-        <div><b>🦜</b>Кеша говорит нейро-голосом из MP3, а без файлов — браузерным синтезом. Текст всегда дублируется в облачке.</div>
-        <div><b>🗂</b>Кабинет: расписание, журнал с фильтрами и печатью, график, цели, достижения, настройки и PIN.</div>
-        <div><b>🌿</b>Игра считает выдохи и напоминает отдохнуть — дыхательные упражнения только с паузами.</div>
-      </div>
-    </div>
-  </div>
-  <footer id="appFooter">«Игры Попугая»</footer>
+  <footer id="appFooter">
+    <button class="aboutBtn" id="aboutBtn">ℹ️ О комплексе</button>
+    <span>«Игры Попугая» • все данные хранятся только на этом устройстве</span>
+  </footer>
 </section>
 
 <!-- ==================== ZONE: остров с карточками игр ==================== -->

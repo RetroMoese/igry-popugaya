@@ -203,3 +203,81 @@ footer{position:relative;z-index:1;text-align:center;padding:24px 16px calc(30px
 .specNote .snHead b{font-family:var(--disp);font-size:15.5px}
 .specNote .snHead span{font-size:11px;font-weight:800;color:var(--text-dim)}
 .specNote .snText{font-size:14px;font-weight:700;line-height:1.4;margin-top:4px}
+
+/* ============================================================
+   РЕДИЗАЙН ХАБА v2: чистый герой, карта-приключение, пергамент
+   ============================================================ */
+
+/* Hero: одна главная кнопка, компактный текст */
+.heroBtns .cta{min-height:56px;font-size:18px;padding:0 30px;box-shadow:0 6px 0 #B34702,0 14px 26px rgba(0,0,0,.35)}
+.heroBtns .cta:hover{transform:translateY(-2px)}
+
+/* Кнопки занятия/телефона в хедере — маленькие иконки */
+.chip#btnSession{font-size:16px}
+
+/* Подвал: кнопка «О комплексе» */
+footer#appFooter{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:18px 16px 26px}
+.aboutBtn{min-height:40px;padding:8px 16px;border-radius:999px;background:var(--panel-bg);border:2px solid var(--panel-line);color:var(--text);font-weight:900;font-size:13px;cursor:pointer;transition:border-color .15s}
+.aboutBtn:hover{border-color:var(--gold)}
+
+/* ---------- Карта: плывущие облака ---------- */
+.map-wrapper::before,.map-wrapper::after{
+  content:"";position:absolute;top:6%;width:190px;height:56px;border-radius:50px;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.9),rgba(255,255,255,.3) 62%,transparent 78%);
+  filter:blur(2px);
+}
+.map-wrapper::before{left:-220px;animation:cloudDriftA 52s linear infinite}
+.map-wrapper::after{top:22%;left:-360px;width:240px;animation:cloudDriftB 74s linear infinite}
+@keyframes cloudDriftA{0%{transform:translateX(0)}100%{transform:translateX(1420px)}}
+@keyframes cloudDriftB{0%{transform:translateX(0)}100%{transform:translateX(1420px)}}
+@media (prefers-reduced-motion:reduce){.map-wrapper::before,.map-wrapper::after{animation:none;left:auto;right:8%}}
+
+/* Острова: объём + тёмная читаемая подпись 14px bold */
+.zone-node{width:124px;height:124px;border-width:6px;box-shadow:0 12px 0 rgba(0,0,0,.38),0 0 30px var(--zc),inset 0 2px 0 rgba(255,255,255,.75),inset 0 -12px 18px rgba(0,0,0,.2)}
+.zone-node::before{
+  content:"";position:absolute;inset:8px;border-radius:50%;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(255,255,255,0) 58%);
+}
+.zone-node .znEmoji{position:relative;z-index:1}
+.zone-cell .znName{
+  background:rgba(7,26,20,.66);color:#FFF6E3;border:2px solid rgba(255,255,255,.4);
+  font-size:14px;font-weight:900;padding:5px 16px;text-shadow:0 1px 2px rgba(0,0,0,.5);
+  box-shadow:0 4px 10px rgba(0,0,0,.35);
+}
+
+/* ---------- Цель на сегодня: медальон с золотым свечением ---------- */
+.dailyGoal{
+  display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap;
+  width:min(620px,92vw);margin:20px auto 8px;padding:12px 22px;
+  border-radius:999px;border:3px solid var(--gold);
+  background:linear-gradient(135deg,rgba(255,197,61,.28) 0%,var(--panel-bg) 65%);
+  box-shadow:0 0 28px rgba(255,197,61,.5),0 10px 24px rgba(0,0,0,.3);
+  animation:goalGlow 2.6s var(--ease) infinite;
+}
+@keyframes goalGlow{0%,100%{box-shadow:0 0 20px rgba(255,197,61,.4),0 10px 24px rgba(0,0,0,.3)}50%{box-shadow:0 0 40px rgba(255,197,61,.7),0 10px 24px rgba(0,0,0,.3)}}
+.dailyGoal .dgHead{flex:1 1 220px;text-align:left;margin:0}
+.dailyGoal .dgBar{flex:2 1 200px;height:16px}
+.dailyGoal.done{border-color:var(--leaf)}
+.dailyGoal.done .dgBar i{background:linear-gradient(90deg,#4CA818,#7ED321)}
+
+/* ---------- Заметка специалиста: записка на пергаменте с загнутым уголком ---------- */
+.specNote{
+  position:relative;width:min(760px,92vw);margin:18px auto 0;
+  background:linear-gradient(180deg,#FFF6D8 0%,#F7E7B0 100%);
+  border:2px solid #D9B96A;border-left:none;border-radius:8px 18px 18px 8px;
+  color:#3B2B12;
+  clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%);
+  box-shadow:0 12px 26px rgba(0,0,0,.35);
+}
+.specNote::after{ /* загнувшийся уголок */
+  content:"";position:absolute;right:0;bottom:0;width:34px;height:34px;
+  background:linear-gradient(315deg,rgba(7,26,20,.3) 0 48%,#E8D9A8 50% 100%);
+}
+.specNote .snAva{background:#fff;border-color:#D9B96A;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.specNote .snHead b{color:#6B4E12;font-size:16px}
+.specNote .snHead span{color:#8a6f2e}
+.specNote .snText{color:#3B2B12;font-size:14.5px}
+@media (prefers-reduced-motion:reduce){
+  .dailyGoal{animation:none}
+  .map-wrapper::before,.map-wrapper::after{animation:none;left:auto;right:6%}
+}

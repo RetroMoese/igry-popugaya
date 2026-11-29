@@ -252,7 +252,6 @@ UI.phone = {
   isOpen: function () { return !$('#phone').hidden; }
 };
 $('#btnPhone').addEventListener('click', function () { UI.phone.open(); });
-$('#heroPhone').addEventListener('click', function () { UI.phone.open(); });
 $('#cabPhone').addEventListener('click', function () { UI.phone.open(); });
 $('#phClose').addEventListener('click', function () { UI.phone.close(); });
 $('#phone').addEventListener('click', function (e) { if (e.target.id === 'phone') UI.phone.close(); });
@@ -375,7 +374,7 @@ var Screens = {
     this.cur = id;
     var hub = id === 'hub';
     $('#btnBack').hidden = hub;
-    $('#hubNav').style.display = hub ? '' : 'none';
+    var hubNav = $('#hubNav'); if (hubNav) hubNav.style.display = hub ? '' : 'none';
     $('#logoBtn').style.display = hub ? '' : 'none';
     $('#hdrTitle').hidden = hub;
     $('#hdrTitle').textContent = this.titles[id] || (GameRegistry[id] ? GameRegistry[id].name : '');
